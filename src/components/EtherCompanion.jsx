@@ -16,10 +16,19 @@ export function EtherCompanion() {
   const [connectionError, setConnectionError] = useState('')
   const inputRef = useRef(null)
   const panelRef = useRef(null)
+  const launcherRef = useRef(null)
+  const messagesEndRef = useRef(null)
 
   useEffect(() => {
-    if (open) inputRef.current?.focus()
+    if (!open) return undefined
+    inputRef.current?.focus()
+    return () => launcherRef.current?.focus()
   }, [open])
+
+  useEffect(() => {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    messagesEndRef.current?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'end' })
+  }, [messages, sending])
 
   useEffect(() => {
     const onKeyDown = (event) => {
@@ -77,7 +86,7 @@ export function EtherCompanion() {
             </div>
             <button type="button" className="ether-panel__close" onClick={() => setOpen(false)} aria-label="Close ETHER">×</button>
           </header>
-          <div className="ether-panel__messages" aria-live="polite">
+          <div className="ether-panel__messages" aria-live="polite" aria-busy={sending}>
             {messages.map((item, index) => (
               <div className={'ether-message ether-message--' + item.role} key={index}>
                 {item.content}
@@ -85,6 +94,7 @@ export function EtherCompanion() {
             ))}
             {sending && <div className="ether-message ether-message--assistant ether-message--typing"><span /><span /><span /></div>}
             {connectionError && <p className="ether-panel__error">{connectionError}</p>}
+            <div ref={messagesEndRef} />
           </div>
           {messages.length === 1 && (
             <div className="ether-prompts">
@@ -111,6 +121,7 @@ export function EtherCompanion() {
       )}
 
       <button
+        ref={launcherRef}
         className={hovered ? 'ether-launcher is-hovered' : 'ether-launcher'}
         type="button"
         aria-expanded={open}
