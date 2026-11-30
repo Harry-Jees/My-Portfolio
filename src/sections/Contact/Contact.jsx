@@ -2,6 +2,7 @@ const links = [
   { label: 'Email', value: 'harryjees@gmail.com', href: 'mailto:harryjees@gmail.com', detail: 'For conversations and opportunities' },
   { label: 'GitHub', value: 'Harry-Jees', href: 'https://github.com/Harry-Jees', detail: 'Code, experiments and projects', external: true },
   { label: 'LinkedIn', value: 'Harry Jees', href: 'https://www.linkedin.com/in/harry-jees', detail: 'Professional updates and connections', external: true },
+  { label: 'DEV Community', value: '@harry_jees', href: 'https://dev.to/harry_jees', detail: 'Build notes, experiments and learning', external: true },
 ]
 
 export function Contact() {
@@ -15,7 +16,7 @@ export function Contact() {
         <div className="contact-main" data-reveal="soft">
           <div>
             <h2 id="contact-title">Let's make<br /><span>something matter.</span></h2>
-            <p className="section-lead section-lead--dark">Have an idea, a problem worth solving, or a project to build? I'd be glad to hear about it.</p>
+            <p className="section-lead section-lead--dark">Have an idea, a problem worth solving, or a project to build? Reach out—or explore the code, product notes and build stories across my platforms.</p>
           </div>
           <div className="contact-links">
             {links.map((link, index) => (
