@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { ProjectUniverse } from '../../components/ProjectUniverse.jsx'
 
 const projects = [
   {
@@ -95,9 +96,13 @@ export function Projects() {
         </div>
         <p className="section-lead section-lead--dark projects-intro">A selection of products, experiments and systems — each at a different point in its journey.</p>
 
+        <ProjectUniverse onSelect={(index) => {
+          const selected = document.getElementById('project-card-' + projects[index].id)
+          selected?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' })
+        }} />
         <div className="project-rail" ref={railRef} tabIndex={0} aria-label="Project gallery">
           {projects.map((project) => (
-            <article className="project-card" key={project.id}>
+            <article className="project-card" id={"project-card-" + project.id} key={project.id}>
               <div className="project-card__visual">
                 <ProjectArtwork type={project.id} />
                 <span className="project-card__number">{project.number}</span>
