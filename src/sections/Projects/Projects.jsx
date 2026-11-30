@@ -84,7 +84,7 @@ export function Projects() {
   return (
     <section className="section projects-section theme-light" id="projects" aria-labelledby="projects-title">
       <div className="section-shell section-shell--wide">
-        <div className="projects-heading">
+        <div className="projects-heading" data-reveal>
           <div>
             <p className="eyebrow eyebrow--dark">Selected work / in progress</p>
             <h2 id="projects-title">Things I've <span>been building.</span></h2>
@@ -94,13 +94,13 @@ export function Projects() {
             <button type="button" onClick={() => moveRail(1)} aria-label="Scroll projects right">→</button>
           </div>
         </div>
-        <p className="section-lead section-lead--dark projects-intro">A selection of products, experiments and systems — each at a different point in its journey.</p>
+        <p className="section-lead section-lead--dark projects-intro" data-reveal="soft">A selection of products, experiments and systems — each at a different point in its journey.</p>
 
         <ProjectUniverse onSelect={(index) => {
           const selected = document.getElementById('project-card-' + projects[index].id)
           selected?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' })
         }} />
-        <div className="project-rail" ref={railRef} tabIndex={0} aria-label="Project gallery">
+        <div className="project-rail" data-reveal="soft" ref={railRef} tabIndex={0} aria-label="Project gallery">
           {projects.map((project) => (
             <article className="project-card" id={"project-card-" + project.id} key={project.id}>
               <div className="project-card__visual">
