@@ -1515,3 +1515,10 @@ body { font-family: var(--font-body); }
 .about-story a span{display:inline-block;margin-left:4px;transition:transform .2s ease}
 .about-story a:hover span{transform:translate(3px,-3px)}
 @media(max-width:600px){.about-story{padding:20px 18px;margin:26px 0 34px}.about-story>p{font-size:13px}}
+
+
+.contact-link__icon{width:23px;height:23px;flex:0 0 23px;object-fit:contain;opacity:.78;transition:opacity .2s ease,transform .25s ease}
+.contact-link:hover .contact-link__icon{opacity:1;transform:translateY(-2px)}
+.cinematic-project__description>div{flex-wrap:wrap}
+.cinematic-project__description>div .cinematic-project__status{margin-right:auto}
+.cinematic-project__description>div a{display:inline-flex;align-items:center;gap:3px}
