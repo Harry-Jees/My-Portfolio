@@ -814,3 +814,26 @@ body { font-family: var(--font-body); }
 @media (prefers-reduced-motion: reduce) {
   .hero__content { animation: none; }
 }
+
+
+/* Legibility floor: supporting metadata remains readable at real screen sizes. */
+.hero__side-note { font-size: 10px; }
+.project-card__category,
+.project-card__number,
+.project-card__status,
+.project-tags span,
+.project-rail-hint,
+.projects-universe__label span,
+.projects-universe__label small,
+.projects-universe__hint,
+.projects-universe__tooltip,
+.globe-caption,
+.ether-panel__footnote,
+.ether-panel__error { font-size: 10px; }
+.project-card__description { font-size: 13px; line-height: 1.72; }
+.project-card__detail { font-size: 12px; line-height: 1.7; }
+.globe-copy > p:not(.eyebrow) { font-size: 14px; line-height: 1.8; }
+.ether-message { font-size: 12px; line-height: 1.72; }
+.ether-prompts button { font-size: 11px; }
+.ether-composer input { font-size: 12px; }
+.contact-link__content small { font-size: 11px; }
