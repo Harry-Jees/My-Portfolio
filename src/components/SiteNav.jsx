@@ -31,7 +31,11 @@ export function SiteNav() {
         type="button"
         aria-label={expanded ? 'Collapse navigation' : 'Expand navigation'}
         aria-expanded={expanded}
-        onClick={() => setExpanded((current) => !current)}
+        onClick={(event) => {
+          const next = !expanded
+          setExpanded(next)
+          if (!next) event.currentTarget.blur()
+        }}
       >
         <span className="site-nav__brand-mark">H</span>
         <span className="visually-hidden">Toggle navigation</span>
@@ -42,7 +46,10 @@ export function SiteNav() {
             className="site-nav__link"
             href={link.href}
             key={link.href}
-            onClick={() => setExpanded(false)}
+            onClick={(event) => {
+              setExpanded(false)
+              event.currentTarget.blur()
+            }}
           >
             <span className="site-nav__number">{link.number}</span>
             <span className="site-nav__label">{link.label}</span>
