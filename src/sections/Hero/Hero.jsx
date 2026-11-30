@@ -192,6 +192,7 @@ export function Hero() {
 
       geometry.attributes.position.needsUpdate = true
       geometry.attributes.color.needsUpdate = true
+      particles.position.x = eased * (mobile ? 0.55 : 1.45)
       particles.rotation.y = reducedMotion ? 0 : pointer.x * 0.035
       particles.rotation.x = reducedMotion ? 0 : -pointer.y * 0.025
       camera.position.x = reducedMotion ? 0 : pointer.x * 0.12
