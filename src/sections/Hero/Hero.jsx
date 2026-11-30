@@ -53,7 +53,7 @@ function buildTargets(count) {
   nameContext.fillStyle = '#000'
   nameContext.fillRect(0, 0, nameCanvas.width, nameCanvas.height)
   nameContext.fillStyle = '#fff'
-  nameContext.font = '800 198px "Manrope", Arial, sans-serif'
+  nameContext.font = '800 198px "Nunito Sans", "Manrope", Arial, sans-serif'
   nameContext.letterSpacing = '-8px'
   nameContext.textAlign = 'center'
   nameContext.textBaseline = 'middle'
