@@ -25,9 +25,10 @@ export function About() {
             <p className="eyebrow eyebrow--dark">A little about me</p>
             <h2 id="about-title">Curious by nature.<br /><span>Builder by choice.</span></h2>
           </div>
-          <p className="section-lead section-lead--dark">I enjoy working where technology, product thinking and creativity meet — taking a rough idea, understanding what it needs, and shaping it into something real.</p>
+          <p className="section-lead section-lead--dark">I’m a product-minded developer who enjoys moving between interface design, application architecture, AI-assisted workflows and the details that make software feel considered. I sketch, plan, build, review and refine—not just generate code and move on.</p>
         </div>
 
+        <div className="about-story" data-reveal="soft"><p>Building Teddy Bud pushed me to think beyond a chat interface: local-first data, secure access, a Cloudflare gateway, context controls and a visual language I call Cozy UI. That process shaped how I approach every project—understand the experience, design the system behind it, then iterate with care.</p><div><a href="https://dev.to/harry_jees/building-teddy-bud-a-students-journey-into-ai-agentic-development-and-product-building-4h74" target="_blank" rel="noreferrer">Read the build story <span>↗</span></a><a href="https://github.com/Harry-Jees" target="_blank" rel="noreferrer">Explore my GitHub <span>↗</span></a></div></div>
         <div className="principle-grid" data-reveal>
           {principles.map((principle) => (
             <article className="principle" key={principle.number}>
