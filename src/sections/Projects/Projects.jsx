@@ -116,11 +116,23 @@ export function Projects() {
         })
       })
 
-      mm.add('(max-width: 899px), (prefers-reduced-motion: reduce)', () => {
-        gsap.from('.cinematic-project', {
-          y: 42, autoAlpha: 0, duration: 0.8, stagger: 0.12, ease: 'power3.out',
-          scrollTrigger: { trigger: section, start: 'top 78%', once: true },
+      mm.add('(max-width: 899px) and (prefers-reduced-motion: no-preference)', () => {
+        const cards = gsap.utils.toArray('.cinematic-project', track)
+        cards.forEach((card) => {
+          const art = card.querySelector('.cinematic-art')
+          gsap.from(card, {
+            y: 36, autoAlpha: 0, duration: 0.85, ease: 'power3.out',
+            scrollTrigger: { trigger: card, start: 'top 84%', once: true },
+          })
+          gsap.fromTo(art, { yPercent: -7, scale: 1.07 }, {
+            yPercent: 7, scale: 1, ease: 'none',
+            scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: 0.75, invalidateOnRefresh: true },
+          })
         })
+      })
+
+      mm.add('(prefers-reduced-motion: reduce)', () => {
+        gsap.set('.cinematic-project, .cinematic-art', { clearProps: 'transform,opacity,visibility' })
       })
 
       gsap.from('.cinematic-works__heading > *', {
