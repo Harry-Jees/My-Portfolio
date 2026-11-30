@@ -231,7 +231,7 @@ export function ProjectUniverse({ onSelect }) {
   }, [onSelect])
 
   return (
-    <div className="projects-universe" ref={wrapperRef}>
+    <div className="projects-universe" ref={wrapperRef} data-reveal="soft">
       <div className="projects-universe__label">
         <span>PROJECT UNIVERSE</span>
         <small>Hover a structure · Select to explore</small>
