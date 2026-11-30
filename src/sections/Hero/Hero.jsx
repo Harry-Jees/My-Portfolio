@@ -97,6 +97,8 @@ export function Hero() {
     let renderer
     let frame = 0
     let disposed = false
+    let visible = true
+    let visibilityObserver
     let portraitTargets
     const pointer = { x: 0, y: 0 }
     const scroll = { progress: 0 }
@@ -200,7 +202,7 @@ export function Hero() {
       camera.position.z = 10 - eased * 0.8 + clamp((progress - 0.88) / 0.12, 0, 1) * 1.2
       camera.lookAt(0, 0, 0)
       renderer.render(scene, camera)
-      if (!reducedMotion) frame = requestAnimationFrame(render)
+      if (!reducedMotion && visible) frame = requestAnimationFrame(render)
     }
 
     const onResize = () => { resize(); updateScroll(); if (reducedMotion) render() }
@@ -211,6 +213,12 @@ export function Hero() {
       portraitTargets = result
       if (reducedMotion) render()
     })
+    visibilityObserver = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      if (visible && !reducedMotion) { cancelAnimationFrame(frame); render() }
+      else if (!visible) { cancelAnimationFrame(frame); frame = 0 }
+    }, { threshold: 0.01 })
+    visibilityObserver.observe(root)
     window.addEventListener('scroll', updateScroll, { passive: true })
     window.addEventListener('resize', onResize)
     window.addEventListener('pointermove', movePointer, { passive: true })
@@ -222,6 +230,7 @@ export function Hero() {
       window.removeEventListener('scroll', updateScroll)
       window.removeEventListener('resize', onResize)
       window.removeEventListener('pointermove', movePointer)
+      visibilityObserver?.disconnect()
       geometry.dispose()
       material.dispose()
       renderer.dispose()
