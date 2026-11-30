@@ -1,5 +1,4 @@
-import { useRef } from 'react'
-import { ProjectUniverse } from '../../components/ProjectUniverse.jsx'
+import { useState } from 'react'
 
 const projects = [
   {
@@ -9,16 +8,16 @@ const projects = [
     category: 'Product / Companion experience',
     status: 'Product',
     description: 'A comforting, adaptable companion experience designed around the realities of modern stress, personal expression and privacy.',
-    detail: 'A product built around a recognisable identity, thoughtful interaction and a warm interface language.',
+    detail: 'A product shaped by a recognisable identity, thoughtful interaction and a warm interface language.',
     stack: ['React', 'Cloudflare Workers', 'Product design'],
     href: 'https://github.com/Harry-Jees/Teddy-Bud',
-    linkLabel: 'View on GitHub',
+    linkLabel: 'Explore the product',
   },
   {
     id: 'ether',
     number: '02',
     title: 'ETHER',
-    category: 'Personal agent',
+    category: 'Personal intelligent agent',
     status: 'In development',
     description: 'A personal intelligent agent concept focused on connecting knowledge, tools and purposeful actions through one coherent system.',
     detail: 'Exploring the architecture and interaction model for a capable, always-available assistant.',
@@ -34,19 +33,19 @@ const projects = [
     detail: 'Designed around making research and accumulated context useful for future work.',
     stack: ['Python', 'RAG', 'Agent workflows'],
     href: 'https://github.com/Harry-Jees/Titan',
-    linkLabel: 'View repository',
+    linkLabel: 'Explore repository',
   },
   {
     id: 'cudl',
     number: '04',
     title: 'CUDL',
-    category: 'Design language',
+    category: 'Creative Unified Design Language',
     status: 'In development',
-    description: 'Creative Unified Design Language — a shared design language intended to help applications express coherent interfaces across platforms.',
+    description: 'A shared design language intended to help applications express coherent interfaces across platforms.',
     detail: 'A cross-platform approach to reusable design intent and platform-aware presentation.',
     stack: ['Design systems', 'Declarative UI', 'Cross-platform'],
     href: 'https://github.com/Harry-Jees/CUDL',
-    linkLabel: 'View repository',
+    linkLabel: 'Explore repository',
   },
   {
     id: 'youth',
@@ -62,72 +61,124 @@ const projects = [
 
 function ProjectArtwork({ type }) {
   return (
-    <div className={'project-art project-art--' + type} aria-hidden="true">
-      <span className="project-art__shape project-art__shape--one" />
-      <span className="project-art__shape project-art__shape--two" />
-      <span className="project-art__shape project-art__shape--three" />
-      <span className="project-art__grid" />
-      <span className="project-art__core" />
+    <div className={'works-art works-art--' + type} aria-hidden="true">
+      <div className="works-art__grid" />
+      <div className="works-art__glow works-art__glow--one" />
+      <div className="works-art__glow works-art__glow--two" />
+      <div className="works-art__orbit works-art__orbit--one" />
+      <div className="works-art__orbit works-art__orbit--two" />
+      <div className="works-art__orbit works-art__orbit--three" />
+      <div className="works-art__object">
+        <i />
+        <i />
+        <i />
+      </div>
+      <span className="works-art__satellite works-art__satellite--one" />
+      <span className="works-art__satellite works-art__satellite--two" />
+      <span className="works-art__satellite works-art__satellite--three" />
+      <span className="works-art__beam" />
     </div>
   )
 }
 
 export function Projects() {
-  const railRef = useRef(null)
+  const [activeIndex, setActiveIndex] = useState(0)
+  const activeProject = projects[activeIndex]
 
-  const moveRail = (direction) => {
-    if (!railRef.current) return
-    const distance = Math.min(railRef.current.clientWidth * 0.82, 620)
-    railRef.current.scrollBy({ left: direction * distance, behavior: 'smooth' })
+  const selectProject = (index) => setActiveIndex(index)
+  const changeProject = (direction) => {
+    setActiveIndex((current) => (current + direction + projects.length) % projects.length)
   }
 
   return (
     <section className="section projects-section theme-light" id="projects" aria-labelledby="projects-title">
       <div className="section-shell section-shell--wide">
-        <div className="projects-heading" data-reveal>
+        <div className="works-heading" data-reveal>
           <div>
-            <p className="eyebrow eyebrow--dark">Selected work / in progress</p>
-            <h2 id="projects-title">Things I've <span>been building.</span></h2>
+            <p className="eyebrow eyebrow--dark">A few things in motion</p>
+            <h2 id="projects-title">Selected <span>works.</span></h2>
           </div>
-          <div className="projects-controls" aria-label="Project gallery controls">
-            <button type="button" onClick={() => moveRail(-1)} aria-label="Scroll projects left">←</button>
-            <button type="button" onClick={() => moveRail(1)} aria-label="Scroll projects right">→</button>
-          </div>
+          <p className="works-heading__note">Independent ideas.<br />Built with intent.</p>
         </div>
-        <p className="section-lead section-lead--dark projects-intro" data-reveal="soft">A selection of products, experiments and systems — each at a different point in its journey.</p>
 
-        <ProjectUniverse onSelect={(index) => {
-          const selected = document.getElementById('project-card-' + projects[index].id)
-          selected?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' })
-        }} />
-        <div className="project-rail" data-reveal="soft" ref={railRef} tabIndex={0} aria-label="Project gallery">
-          {projects.map((project) => (
-            <article className="project-card" id={"project-card-" + project.id} key={project.id}>
-              <div className="project-card__visual">
-                <ProjectArtwork type={project.id} />
-                <span className="project-card__number">{project.number}</span>
-                <span className="project-card__status">{project.status}</span>
+        <div className="works-layout" data-reveal="soft">
+          <div className={'works-stage works-stage--' + activeProject.id} key={activeProject.id}>
+            <div className="works-stage__topline">
+              <span>H / J — PROJECT INDEX</span>
+              <span>FIELD NOTE&nbsp; {activeProject.number}</span>
+            </div>
+            <ProjectArtwork type={activeProject.id} />
+            <div className="works-stage__watermark">{activeProject.number}</div>
+            <div className="works-stage__bottomline">
+              <span>{activeProject.category}</span>
+              <span>2026 — ONGOING</span>
+            </div>
+            <span className="works-stage__crosshair works-stage__crosshair--one" />
+            <span className="works-stage__crosshair works-stage__crosshair--two" />
+          </div>
+
+          <div className="works-console">
+            <div className="works-index">
+              <div className="works-index__heading">
+                <span>Explore the work</span>
+                <span>0{projects.length} PROJECTS</span>
               </div>
-              <div className="project-card__body">
-                <p className="project-card__category">{project.category}</p>
-                <h3>{project.title}</h3>
-                <p className="project-card__description">{project.description}</p>
-                <p className="project-card__detail">{project.detail}</p>
-                <div className="project-tags">
-                  {project.stack.map((item) => <span key={item}>{item}</span>)}
-                </div>
-                {project.href ? (
-                  <a className="project-link" href={project.href} target="_blank" rel="noreferrer">
-                    {project.linkLabel} <span aria-hidden="true">↗</span>
+              <div className="works-index__list" role="group" aria-label="Select a project">
+                {projects.map((project, index) => (
+                  <button
+                    type="button"
+                    key={project.id}
+                    className={'works-index__item' + (index === activeIndex ? ' is-active' : '')}
+                    aria-pressed={index === activeIndex}
+                    onClick={() => selectProject(index)}
+                  >
+                    <span className="works-index__number">{project.number}</span>
+                    <span className="works-index__name">{project.title}</span>
+                    <span className="works-index__state">{project.status}</span>
+                    <span className="works-index__arrow" aria-hidden="true">↗</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="works-detail" key={activeProject.id} aria-live="polite">
+              <div className="works-detail__eyebrow">
+                <span>{activeProject.category}</span>
+                <span>CASE / {activeProject.number}</span>
+              </div>
+              <h3>{activeProject.title}</h3>
+              <p className="works-detail__description">{activeProject.description}</p>
+              <p className="works-detail__context">{activeProject.detail}</p>
+              <div className="works-detail__tags">
+                {activeProject.stack.map((item) => <span key={item}>{item}</span>)}
+              </div>
+              <div className="works-detail__footer">
+                <span className="works-detail__status"><i />{activeProject.status}</span>
+                {activeProject.href ? (
+                  <a href={activeProject.href} target="_blank" rel="noreferrer">
+                    {activeProject.linkLabel} <span aria-hidden="true">↗</span>
                   </a>
                 ) : (
-                  <span className="project-link project-link--quiet">More details coming as it develops</span>
+                  <span className="works-detail__quiet">Taking shape</span>
                 )}
               </div>
-            </article>
-          ))}
+            </div>
+
+            <div className="works-controls">
+              <span>Navigate projects</span>
+              <div>
+                <button type="button" onClick={() => changeProject(-1)} aria-label="Previous project">←</button>
+                <span>0{activeIndex + 1}<i />0{projects.length}</span>
+                <button type="button" onClick={() => changeProject(1)} aria-label="Next project">→</button>
+              </div>
+            </div>
+          </div>
         </div>
-        <div className="project-rail-hint"><span /> Drag or scroll to explore the project space</div>
+
+        <div className="works-footnote">
+          <span>SELECT A PROJECT TO SHIFT THE VIEW</span>
+          <span>IDEAS IN DIFFERENT STAGES OF BECOMING</span>
+        </div>
       </div>
     </section>
   )
