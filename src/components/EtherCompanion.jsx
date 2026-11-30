@@ -66,18 +66,18 @@ export function EtherCompanion() {
   return (
     <div className="ether-root">
       {open && (
-        <section className="ether-panel" ref={panelRef} aria-label="ETHER assistant" aria-live="polite">
+        <section className="ether-panel" ref={panelRef} role="dialog" aria-modal="false" aria-labelledby="ether-panel-title">
           <header className="ether-panel__header">
             <div className="ether-panel__identity">
               <span className="ether-panel__status" />
               <div>
-                <strong>ETHER</strong>
+                <strong id="ether-panel-title">ETHER</strong>
                 <small>Portfolio companion</small>
               </div>
             </div>
             <button type="button" className="ether-panel__close" onClick={() => setOpen(false)} aria-label="Close ETHER">×</button>
           </header>
-          <div className="ether-panel__messages">
+          <div className="ether-panel__messages" aria-live="polite">
             {messages.map((item, index) => (
               <div className={'ether-message ether-message--' + item.role} key={index}>
                 {item.content}
