@@ -1,5 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+
+gsap.registerPlugin(ScrollTrigger)
 
 const groups = [
   {
@@ -107,6 +111,27 @@ export function TechnologyGlobe() {
     () => category === 'All tools' ? technologies : technologies.filter((item) => item.category === category),
     [category],
   )
+
+  useEffect(() => {
+    const wrapper = wrapperRef.current
+    const canvas = canvasRef.current
+    const aura = wrapper?.querySelector('.globe-visual__aura')
+    if (!wrapper || !canvas || !aura) return undefined
+    const mm = gsap.matchMedia()
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      gsap.to(canvas, {
+        yPercent: -7,
+        ease: 'none',
+        scrollTrigger: { trigger: wrapper, start: 'top bottom', end: 'bottom top', scrub: 0.7, invalidateOnRefresh: true },
+      })
+      gsap.to(aura, {
+        yPercent: 12,
+        ease: 'none',
+        scrollTrigger: { trigger: wrapper, start: 'top bottom', end: 'bottom top', scrub: 0.7, invalidateOnRefresh: true },
+      })
+    })
+    return () => mm.revert()
+  }, [])
 
   useEffect(() => {
     const canvas = canvasRef.current
