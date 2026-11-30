@@ -6,6 +6,9 @@ const groups = [
     label: 'Frontend',
     items: [
       { name: 'React', slug: 'react', color: '61DAFB' },
+      { name: 'React Native', slug: 'react', color: '61DAFB' },
+      { name: 'TypeScript', slug: 'typescript', color: '3178C6' },
+      { name: 'Node.js', slug: 'nodedotjs', color: '5FA04E' },
       { name: 'JavaScript', slug: 'javascript', color: 'F7DF1E' },
       { name: 'HTML5', slug: 'html5', color: 'E34F26' },
       { name: 'CSS3', slug: 'css3', color: '1572B6' },
@@ -24,9 +27,10 @@ const groups = [
     label: '3D & motion',
     items: [
       { name: 'Three.js', slug: 'threedotjs', color: 'FFFFFF' },
-      { name: 'GSAP', slug: 'greensock', color: '88CE02' },
+      { name: 'GSAP', slug: 'gsap', color: '0AE448' },
       { name: 'Vite', slug: 'vite', color: '646CFF' },
-      { name: 'Anime.js', slug: 'animejs', color: 'FF4B4B' },
+      { name: 'Anime.js', slug: 'animejs', color: 'FFFFFF' },
+      { name: 'Lenis', slug: '', color: 'FFFFFF' },
     ],
   },
   {
@@ -35,14 +39,17 @@ const groups = [
       { name: 'Cloudflare', slug: 'cloudflare', color: 'F38020' },
       { name: 'Git', slug: 'git', color: 'F05032' },
       { name: 'GitHub', slug: 'github', color: 'FFFFFF' },
+      { name: 'GitHub Actions', slug: 'githubactions', color: '2088FF' },
     ],
   },
   {
     label: 'AI & workflow',
     items: [
-      { name: 'OpenAI', slug: 'openai', color: 'FFFFFF' },
+      { name: 'ChatGPT / OpenAI', slug: 'openai', color: 'FFFFFF' },
+      { name: 'OpenAI Codex', slug: 'openai', color: 'FFFFFF' },
+      { name: 'GitHub Copilot', slug: 'githubcopilot', color: 'FFFFFF' },
       { name: 'Hugging Face', slug: 'huggingface', color: 'FFD21E' },
-      { name: 'Google', slug: 'google', color: '4285F4' },
+      { name: 'Google Antigravity', slug: 'google', color: '4285F4' },
     ],
   },
 ]
@@ -192,6 +199,7 @@ export function TechnologyGlobe() {
       sprites.push(sprite)
       iconMaterials.push(material)
 
+      if (!technology.slug) return
       textureLoader.load(
         `https://cdn.simpleicons.org/${technology.slug}/${technology.color}`,
         (texture) => {
