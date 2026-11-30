@@ -1522,3 +1522,6 @@ body { font-family: var(--font-body); }
 .cinematic-project__description>div{flex-wrap:wrap}
 .cinematic-project__description>div .cinematic-project__status{margin-right:auto}
 .cinematic-project__description>div a{display:inline-flex;align-items:center;gap:3px}
+
+.contact-link{grid-template-columns:28px 24px minmax(0,1fr) 18px}
+.contact-link__icon{justify-self:center}
