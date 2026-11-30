@@ -90,6 +90,12 @@ export function TechnologyGlobe() {
   const [category, setCategory] = useState('All tools')
   const [selected, setSelected] = useState(null)
   const [hovered, setHovered] = useState(null)
+  const categoryRef = useRef(category)
+  const selectedRef = useRef(selected)
+  const hoveredRef = useRef(hovered)
+  categoryRef.current = category
+  selectedRef.current = selected
+  hoveredRef.current = hovered
   const filtered = useMemo(
     () => category === 'All tools' ? technologies : technologies.filter((item) => item.category === category),
     [category],
@@ -291,10 +297,10 @@ export function TechnologyGlobe() {
       }
       globe.rotation.x = rotation.x
       globe.rotation.y = rotation.y
-      const activeName = hovered || selected?.name
+      const activeName = hoveredRef.current || selectedRef.current?.name
       sprites.forEach((sprite) => {
         const isActive = sprite.userData.technology.name === activeName
-        const isVisible = category === 'All tools' || sprite.userData.technology.category === category
+        const isVisible = categoryRef.current === 'All tools' || sprite.userData.technology.category === categoryRef.current
         sprite.visible = isVisible
         const size = isActive ? 0.43 : 0.31
         sprite.scale.setScalar(size)
@@ -352,7 +358,7 @@ export function TechnologyGlobe() {
       })
       renderer.dispose()
     }
-  }, [category, selected, hovered])
+  }, [])
 
   return (
     <section className="section technology-section theme-dark" id="technology" aria-labelledby="technology-title">
