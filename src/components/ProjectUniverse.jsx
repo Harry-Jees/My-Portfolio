@@ -31,6 +31,8 @@ export function ProjectUniverse({ onSelect }) {
     let renderer
     let frame = 0
     let disposed = false
+    let visible = false
+    let visibilityObserver
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     try {
@@ -187,9 +189,15 @@ export function ProjectUniverse({ onSelect }) {
         stars.rotation.y -= 0.00008
       }
       renderer.render(scene, camera)
-      if (!reducedMotion) frame = requestAnimationFrame(render)
+      if (!reducedMotion && visible) frame = requestAnimationFrame(render)
     }
 
+    visibilityObserver = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      if (visible && !reducedMotion) { cancelAnimationFrame(frame); render() }
+      else if (!visible) { cancelAnimationFrame(frame); frame = 0 }
+    }, { threshold: 0.01 })
+    visibilityObserver.observe(wrapper)
     const resizeObserver = new ResizeObserver(resize)
     resizeObserver.observe(wrapper)
     resize()
@@ -202,6 +210,7 @@ export function ProjectUniverse({ onSelect }) {
       disposed = true
       cancelAnimationFrame(frame)
       resizeObserver.disconnect()
+      visibilityObserver?.disconnect()
       canvas.removeEventListener('pointermove', updateHover)
       canvas.removeEventListener('pointerleave', clearHover)
       canvas.removeEventListener('click', selectWorld)
