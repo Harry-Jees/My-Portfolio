@@ -37,6 +37,8 @@ export function TechnologyGlobe() {
     let renderer
     let frame = 0
     let disposed = false
+    let visible = false
+    let visibilityObserver
 
     try {
       renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' })
@@ -146,9 +148,15 @@ export function TechnologyGlobe() {
       }
       pointMaterial.size = activeIndex >= 0 ? 0.12 : 0.095
       renderer.render(scene, camera)
-      if (!reducedMotion) frame = requestAnimationFrame(render)
+      if (!reducedMotion && visible) frame = requestAnimationFrame(render)
     }
 
+    visibilityObserver = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      if (visible && !reducedMotion) { cancelAnimationFrame(frame); render() }
+      else if (!visible) { cancelAnimationFrame(frame); frame = 0 }
+    }, { threshold: 0.01 })
+    visibilityObserver.observe(wrapper)
     const observer = new ResizeObserver(resize)
     observer.observe(wrapper)
     resize()
@@ -160,6 +168,7 @@ export function TechnologyGlobe() {
       disposed = true
       cancelAnimationFrame(frame)
       observer.disconnect()
+      visibilityObserver?.disconnect()
       canvas.removeEventListener('pointermove', onPointerMove)
       canvas.removeEventListener('pointerleave', onPointerLeave)
       sphere.geometry.dispose()
