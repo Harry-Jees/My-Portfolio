@@ -1,32 +1,99 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 
-const technologies = [
-  'React', 'JavaScript', 'Python', 'HTML', 'CSS',
-  'Three.js', 'GSAP', 'Vite', 'MySQL', 'Cloudflare Workers',
-  'Git', 'GitHub', 'Bootstrap', 'shadcn/ui', 'Lenis',
+const groups = [
+  {
+    label: 'Frontend',
+    items: [
+      { name: 'React', slug: 'react', color: '61DAFB' },
+      { name: 'JavaScript', slug: 'javascript', color: 'F7DF1E' },
+      { name: 'HTML5', slug: 'html5', color: 'E34F26' },
+      { name: 'CSS3', slug: 'css3', color: '1572B6' },
+      { name: 'Bootstrap', slug: 'bootstrap', color: '7952B3' },
+      { name: 'shadcn/ui', slug: 'shadcnui', color: 'FFFFFF' },
+    ],
+  },
+  {
+    label: 'Languages & data',
+    items: [
+      { name: 'Python', slug: 'python', color: '3776AB' },
+      { name: 'MySQL', slug: 'mysql', color: '4479A1' },
+    ],
+  },
+  {
+    label: '3D & motion',
+    items: [
+      { name: 'Three.js', slug: 'threedotjs', color: 'FFFFFF' },
+      { name: 'GSAP', slug: 'greensock', color: '88CE02' },
+      { name: 'Vite', slug: 'vite', color: '646CFF' },
+      { name: 'Anime.js', slug: 'animejs', color: 'FF4B4B' },
+    ],
+  },
+  {
+    label: 'Cloud & systems',
+    items: [
+      { name: 'Cloudflare', slug: 'cloudflare', color: 'F38020' },
+      { name: 'Git', slug: 'git', color: 'F05032' },
+      { name: 'GitHub', slug: 'github', color: 'FFFFFF' },
+    ],
+  },
+  {
+    label: 'AI & workflow',
+    items: [
+      { name: 'OpenAI', slug: 'openai', color: 'FFFFFF' },
+      { name: 'Hugging Face', slug: 'huggingface', color: 'FFD21E' },
+      { name: 'Google', slug: 'google', color: '4285F4' },
+    ],
+  },
 ]
 
+const technologies = groups.flatMap((group) => group.items.map((item) => ({ ...item, category: group.label })))
+const categoryNames = ['All tools', ...groups.map((group) => group.label)]
+
 function positionsOnSphere(count, radius) {
-  const result = []
+  const points = []
   const goldenAngle = Math.PI * (3 - Math.sqrt(5))
   for (let index = 0; index < count; index += 1) {
-    const y = 1 - (index / (count - 1)) * 2
-    const ringRadius = Math.sqrt(1 - y * y)
-    const theta = goldenAngle * index
-    result.push(new THREE.Vector3(
-      Math.cos(theta) * ringRadius * radius,
-      y * radius,
-      Math.sin(theta) * ringRadius * radius,
-    ))
+    const y = 1 - (index / Math.max(1, count - 1)) * 2
+    const ring = Math.sqrt(1 - y * y)
+    const angle = goldenAngle * index
+    points.push(new THREE.Vector3(Math.cos(angle) * ring * radius, y * radius, Math.sin(angle) * ring * radius))
   }
-  return result
+  return points
+}
+
+function makeFallbackTexture(label) {
+  const canvas = document.createElement('canvas')
+  canvas.width = 128
+  canvas.height = 128
+  const context = canvas.getContext('2d')
+  context.fillStyle = '#111c2a'
+  context.beginPath()
+  context.roundRect(8, 8, 112, 112, 28)
+  context.fill()
+  context.strokeStyle = 'rgba(130,190,255,.55)'
+  context.lineWidth = 2
+  context.stroke()
+  context.fillStyle = '#e9f3ff'
+  context.font = '700 48px Manrope, sans-serif'
+  context.textAlign = 'center'
+  context.textBaseline = 'middle'
+  context.fillText(label.slice(0, 2).toUpperCase(), 64, 66)
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  return texture
 }
 
 export function TechnologyGlobe() {
   const canvasRef = useRef(null)
   const wrapperRef = useRef(null)
-  const [tooltip, setTooltip] = useState(null)
+  const [category, setCategory] = useState('All tools')
+  const [selected, setSelected] = useState(null)
+  const [hovered, setHovered] = useState(null)
+  const filtered = useMemo(
+    () => category === 'All tools' ? technologies : technologies.filter((item) => item.category === category),
+    [category],
+  )
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -39,6 +106,9 @@ export function TechnologyGlobe() {
     let disposed = false
     let visible = false
     let visibilityObserver
+    let resizeObserver
+    const textureLoader = new THREE.TextureLoader()
+    textureLoader.setCrossOrigin('anonymous')
 
     try {
       renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' })
@@ -47,59 +117,105 @@ export function TechnologyGlobe() {
       return undefined
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5))
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.65))
+    renderer.outputColorSpace = THREE.SRGBColorSpace
     const scene = new THREE.Scene()
     const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 40)
-    camera.position.set(0, 0, 7.5)
+    camera.position.set(0, 0, 7.6)
 
     const globe = new THREE.Group()
     scene.add(globe)
-    const sphere = new THREE.Mesh(
-      new THREE.SphereGeometry(2.05, 30, 22),
-      new THREE.MeshBasicMaterial({ color: 0x63717d, wireframe: true, transparent: true, opacity: 0.22 }),
-    )
-    globe.add(sphere)
 
-    const points = positionsOnSphere(technologies.length, 2.12)
+    const shell = new THREE.Mesh(
+      new THREE.SphereGeometry(2.05, 44, 32),
+      new THREE.MeshBasicMaterial({ color: 0x7891a7, wireframe: true, transparent: true, opacity: 0.13 }),
+    )
+    globe.add(shell)
+
+    const atmosphere = new THREE.Mesh(
+      new THREE.SphereGeometry(2.13, 48, 36),
+      new THREE.MeshBasicMaterial({ color: 0x176bff, side: THREE.BackSide, transparent: true, opacity: 0.045 }),
+    )
+    globe.add(atmosphere)
+
+    const points = positionsOnSphere(technologies.length, 2.16)
+    const positions = new Float32Array(points.flatMap((point) => [point.x, point.y, point.z]))
     const pointGeometry = new THREE.BufferGeometry()
-    pointGeometry.setFromPoints(points)
-    const pointMaterial = new THREE.PointsMaterial({
-      color: 0x39d98a,
-      size: 0.095,
-      sizeAttenuation: true,
-      transparent: true,
-      opacity: 0.95,
-    })
-    const nodes = new THREE.Points(pointGeometry, pointMaterial)
-    nodes.userData.technologies = technologies
-    globe.add(nodes)
+    pointGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
+    const pointCloud = new THREE.Points(
+      pointGeometry,
+      new THREE.PointsMaterial({ color: 0x39d98a, size: 0.035, transparent: true, opacity: 0.5 }),
+    )
+    globe.add(pointCloud)
 
-    const connectorVertices = []
+    const linkPositions = []
     points.forEach((point, index) => {
-      const next = points[(index + 4) % points.length]
-      connectorVertices.push(point.x, point.y, point.z, next.x, next.y, next.z)
+      const neighbor = points[(index + 5) % points.length]
+      linkPositions.push(point.x, point.y, point.z, neighbor.x, neighbor.y, neighbor.z)
     })
-    const connectorGeometry = new THREE.BufferGeometry()
-    connectorGeometry.setAttribute('position', new THREE.Float32BufferAttribute(connectorVertices, 3))
-    const connectorLines = new THREE.LineSegments(
-      connectorGeometry,
-      new THREE.LineBasicMaterial({ color: 0x176bff, transparent: true, opacity: 0.24 }),
+    const linksGeometry = new THREE.BufferGeometry()
+    linksGeometry.setAttribute('position', new THREE.Float32BufferAttribute(linkPositions, 3))
+    const links = new THREE.LineSegments(
+      linksGeometry,
+      new THREE.LineBasicMaterial({ color: 0x286fc4, transparent: true, opacity: 0.17 }),
     )
-    globe.add(connectorLines)
+    globe.add(links)
 
-    const halo = new THREE.Mesh(
-      new THREE.TorusGeometry(2.55, 0.006, 6, 140),
-      new THREE.MeshBasicMaterial({ color: 0x176bff, transparent: true, opacity: 0.52 }),
+    const equator = new THREE.Mesh(
+      new THREE.TorusGeometry(2.43, 0.006, 6, 180),
+      new THREE.MeshBasicMaterial({ color: 0x39d98a, transparent: true, opacity: 0.5 }),
     )
-    halo.rotation.x = 1.02
-    halo.rotation.y = 0.32
-    globe.add(halo)
+    equator.rotation.x = 1.12
+    equator.rotation.z = -0.22
+    globe.add(equator)
+
+    const sprites = []
+    const iconMaterials = []
+    technologies.forEach((technology, index) => {
+      const material = new THREE.SpriteMaterial({
+        map: makeFallbackTexture(technology.name),
+        transparent: true,
+        depthWrite: false,
+        opacity: 1,
+      })
+      const sprite = new THREE.Sprite(material)
+      sprite.position.copy(points[index])
+      sprite.scale.setScalar(0.31)
+      sprite.userData = { index, technology }
+      globe.add(sprite)
+      sprites.push(sprite)
+      iconMaterials.push(material)
+
+      textureLoader.load(
+        `https://cdn.simpleicons.org/${technology.slug}/${technology.color}`,
+        (texture) => {
+          if (disposed) {
+            texture.dispose()
+            return
+          }
+          texture.colorSpace = THREE.SRGBColorSpace
+          const previous = material.map
+          material.map = texture
+          material.needsUpdate = true
+          previous?.dispose()
+        },
+        undefined,
+        () => {
+          // Keep the readable monogram fallback if an upstream icon is unavailable.
+        },
+      )
+    })
 
     const raycaster = new THREE.Raycaster()
-    raycaster.params.Points.threshold = 0.16
+    raycaster.params.Sprite = { threshold: 0.1 }
     const pointer = new THREE.Vector2()
-    const target = { x: 0, y: 0 }
-    let activeIndex = -1
+    const rotation = { x: -0.12, y: 0.2 }
+    const velocity = { x: 0, y: 0 }
+    let pointerDown = false
+    let dragged = false
+    let lastX = 0
+    let lastY = 0
+    let activeSprite = null
 
     const resize = () => {
       const bounds = wrapper.getBoundingClientRect()
@@ -110,78 +226,133 @@ export function TechnologyGlobe() {
       renderer.setSize(width, height, false)
     }
 
-    const onPointerMove = (event) => {
+    const hitTest = (event) => {
       const bounds = canvas.getBoundingClientRect()
       pointer.x = ((event.clientX - bounds.left) / bounds.width) * 2 - 1
       pointer.y = -((event.clientY - bounds.top) / bounds.height) * 2 + 1
-      target.x = pointer.x
-      target.y = pointer.y
       raycaster.setFromCamera(pointer, camera)
-      const intersections = raycaster.intersectObject(nodes)
-      if (intersections.length) {
-        const index = intersections[0].index
-        activeIndex = index
-        setTooltip({
-          name: technologies[index],
-          x: event.clientX - bounds.left,
-          y: event.clientY - bounds.top,
-        })
-      } else {
-        activeIndex = -1
-        setTooltip(null)
+      const hits = raycaster.intersectObjects(sprites, false)
+      return hits.length ? hits[0].object : null
+    }
+
+    const onPointerDown = (event) => {
+      pointerDown = true
+      dragged = false
+      lastX = event.clientX
+      lastY = event.clientY
+      velocity.x = 0
+      velocity.y = 0
+      canvas.setPointerCapture?.(event.pointerId)
+    }
+
+    const onPointerMove = (event) => {
+      if (pointerDown) {
+        const dx = event.clientX - lastX
+        const dy = event.clientY - lastY
+        if (Math.abs(dx) + Math.abs(dy) > 2) dragged = true
+        rotation.y += dx * 0.006
+        rotation.x += dy * 0.006
+        velocity.y = dx * 0.0009
+        velocity.x = dy * 0.0009
+        lastX = event.clientX
+        lastY = event.clientY
+        setHovered(null)
+        return
+      }
+      const sprite = hitTest(event)
+      activeSprite = sprite
+      setHovered(sprite?.userData.technology.name || null)
+      canvas.style.cursor = sprite ? 'pointer' : 'grab'
+    }
+
+    const onPointerUp = (event) => {
+      if (!pointerDown) return
+      pointerDown = false
+      if (!dragged) {
+        const sprite = hitTest(event)
+        if (sprite) setSelected(sprite.userData.technology)
       }
     }
 
     const onPointerLeave = () => {
-      activeIndex = -1
-      setTooltip(null)
-      target.x = 0
-      target.y = 0
+      if (pointerDown) return
+      activeSprite = null
+      setHovered(null)
     }
 
     const render = () => {
       if (disposed) return
-      if (!reducedMotion) {
-        globe.rotation.y += 0.0015
-        globe.rotation.x += (target.y * 0.12 - globe.rotation.x) * 0.025
-        globe.rotation.z += (target.x * 0.08 - globe.rotation.z) * 0.025
+      if (!reducedMotion && !pointerDown) {
+        rotation.y += velocity.y
+        rotation.x += velocity.x
+        velocity.x *= 0.965
+        velocity.y *= 0.965
+        rotation.x += (-0.12 - rotation.x) * 0.0008
       }
-      pointMaterial.size = activeIndex >= 0 ? 0.12 : 0.095
+      globe.rotation.x = rotation.x
+      globe.rotation.y = rotation.y
+      const activeName = hovered || selected?.name
+      sprites.forEach((sprite) => {
+        const isActive = sprite.userData.technology.name === activeName
+        const isVisible = category === 'All tools' || sprite.userData.technology.category === category
+        sprite.visible = isVisible
+        const size = isActive ? 0.43 : 0.31
+        sprite.scale.setScalar(size)
+        sprite.material.opacity = isActive ? 1 : 0.92
+      })
       renderer.render(scene, camera)
       if (!reducedMotion && visible) frame = requestAnimationFrame(render)
     }
 
     visibilityObserver = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting
-      if (visible && !reducedMotion) { cancelAnimationFrame(frame); render() }
-      else if (!visible) { cancelAnimationFrame(frame); frame = 0 }
+      if (visible && !reducedMotion) {
+        cancelAnimationFrame(frame)
+        render()
+      } else if (!visible) {
+        cancelAnimationFrame(frame)
+        frame = 0
+      }
     }, { threshold: 0.01 })
     visibilityObserver.observe(wrapper)
-    const observer = new ResizeObserver(resize)
-    observer.observe(wrapper)
+    resizeObserver = new ResizeObserver(resize)
+    resizeObserver.observe(wrapper)
     resize()
+    canvas.style.cursor = 'grab'
+    canvas.addEventListener('pointerdown', onPointerDown)
     canvas.addEventListener('pointermove', onPointerMove)
+    canvas.addEventListener('pointerup', onPointerUp)
+    canvas.addEventListener('pointercancel', onPointerUp)
     canvas.addEventListener('pointerleave', onPointerLeave)
     render()
 
     return () => {
       disposed = true
       cancelAnimationFrame(frame)
-      observer.disconnect()
       visibilityObserver?.disconnect()
+      resizeObserver?.disconnect()
+      canvas.removeEventListener('pointerdown', onPointerDown)
       canvas.removeEventListener('pointermove', onPointerMove)
+      canvas.removeEventListener('pointerup', onPointerUp)
+      canvas.removeEventListener('pointercancel', onPointerUp)
       canvas.removeEventListener('pointerleave', onPointerLeave)
-      sphere.geometry.dispose()
-      sphere.material.dispose()
+      shell.geometry.dispose()
+      shell.material.dispose()
+      atmosphere.geometry.dispose()
+      atmosphere.material.dispose()
       pointGeometry.dispose()
-      pointMaterial.dispose()
-      connectorGeometry.dispose()
-      connectorLines.material.dispose()
-      halo.geometry.dispose()
-      halo.material.dispose()
+      pointCloud.material.dispose()
+      linksGeometry.dispose()
+      links.material.dispose()
+      equator.geometry.dispose()
+      equator.material.dispose()
+      iconMaterials.forEach((material) => {
+        material.map?.dispose()
+        material.dispose()
+      })
       renderer.dispose()
     }
-  }, [])
+  }, [category, selected, hovered])
 
   return (
     <section className="section technology-section theme-dark" id="technology" aria-labelledby="technology-title">
@@ -191,33 +362,55 @@ export function TechnologyGlobe() {
             <p className="eyebrow">Tools / the working ecosystem</p>
             <h2 id="technology-title">The tools behind <span>the work.</span></h2>
           </div>
-          <p className="section-lead">A changing toolkit across interfaces, application development and interactive experiences.</p>
+          <p className="section-lead">A living map of the technologies and creative tools I use to shape products, interfaces and intelligent systems.</p>
+        </div>
+
+        <div className="technology-filters" role="group" aria-label="Filter technology categories">
+          {categoryNames.map((name) => (
+            <button
+              type="button"
+              className={category === name ? 'technology-filter is-active' : 'technology-filter'}
+              key={name}
+              onClick={() => { setCategory(name); setSelected(null) }}
+              aria-pressed={category === name}
+            >
+              {name}
+              {name === 'All tools' && <span>{technologies.length}</span>}
+            </button>
+          ))}
         </div>
 
         <div className="globe-layout" data-reveal="soft">
           <div className="globe-visual" ref={wrapperRef}>
             <div className="globe-visual__aura" aria-hidden="true" />
-            <canvas ref={canvasRef} className="globe-canvas" aria-label="Interactive globe of technologies. Hover over a node to reveal its name." />
-            {tooltip && (
-              <div className="globe-tooltip" style={{ left: tooltip.x, top: tooltip.y }}>
-                {tooltip.name}
-              </div>
-            )}
-            <span className="globe-caption">15 technologies · interactive globe</span>
+            <canvas
+              ref={canvasRef}
+              className="globe-canvas"
+              aria-label="Interactive technology globe. Drag with a mouse or finger to rotate. Tap an icon to select it."
+            />
+            <div className="globe-hint" aria-hidden="true"><span /> Drag to rotate <i>·</i> Tap a logo to inspect</div>
+            <span className="globe-caption">{filtered.length} tools · {category === 'All tools' ? 'all categories' : category}</span>
           </div>
           <div className="globe-copy">
-            <p className="eyebrow">Hover to explore</p>
-            <h3>Tools are part of the process, not the point.</h3>
-            <p>The technologies shown here are the tools I work with to bring ideas to life. The capabilities section above is about what I do with them.</p>
+            <p className="eyebrow">{selected ? selected.category : hovered ? 'Technology' : 'Explore the ecosystem'}</p>
+            <h3>{selected?.name || hovered || 'A toolkit that keeps evolving.'}</h3>
+            <p>{selected ? `${selected.name} is part of my ${selected.category.toLowerCase()} toolkit.` : 'The globe is directly interactive. Rotate it freely, then filter the ecosystem by discipline to explore the tools behind my projects.'}</p>
             <div className="globe-key">
               <span><i className="globe-key__blue" /> Connected systems</span>
-              <span><i className="globe-key__green" /> Technology nodes</span>
+              <span><i className="globe-key__green" /> Official brand marks</span>
             </div>
+            <p className="globe-note">Brand marks are served as SVGs from Simple Icons. Artwork is CC0; trademarks remain the property of their respective owners.</p>
           </div>
         </div>
-        <ul className="visually-hidden" aria-label="Technologies represented in the globe">
-          {technologies.map((technology) => <li key={technology}>{technology}</li>)}
-        </ul>
+
+        <div className="technology-directory" aria-label="Technology directory">
+          {groups.map((group) => (
+            <div className="technology-directory__group" key={group.label}>
+              <span>{group.label}</span>
+              <p>{group.items.map((item) => item.name).join(' · ')}</p>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   )
