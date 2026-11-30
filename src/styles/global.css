@@ -1506,3 +1506,12 @@ body { font-family: var(--font-body); }
 .project-asset--youth{background:radial-gradient(ellipse at 50% 48%,rgba(215,237,216,.18),transparent 64%)}
 .project-asset--youth img{display:block;max-width:min(66%,390px);max-height:62%;object-fit:contain;filter:drop-shadow(0 24px 50px rgba(0,0,0,.2))}
 @media(max-width:560px){.project-asset{padding:24px}.project-asset__brands{gap:18px;padding:15px 20px}.project-asset__word{font-size:clamp(66px,18vw,110px)}.project-asset>span,.project-asset>p{font-size:8px;letter-spacing:.13em}}
+
+
+.about-story{max-width:880px;margin:clamp(30px,4vw,56px) 0 clamp(38px,5vw,66px);padding:24px 28px;border-left:2px solid var(--blue);background:linear-gradient(90deg,rgba(23,107,255,.055),transparent 75%)}
+.about-story>p{max-width:76ch;margin:0;color:#59656e;font-size:14px;line-height:1.9}
+.about-story>div{display:flex;flex-wrap:wrap;gap:22px;margin-top:17px}
+.about-story a{color:#1b5eb9;font-size:11px;font-weight:800;text-decoration:none}
+.about-story a span{display:inline-block;margin-left:4px;transition:transform .2s ease}
+.about-story a:hover span{transform:translate(3px,-3px)}
+@media(max-width:600px){.about-story{padding:20px 18px;margin:26px 0 34px}.about-story>p{font-size:13px}}
