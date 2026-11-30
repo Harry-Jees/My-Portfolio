@@ -186,7 +186,7 @@ export function TechnologyGlobe() {
   return (
     <section className="section technology-section theme-dark" id="technology" aria-labelledby="technology-title">
       <div className="section-shell section-shell--wide">
-        <div className="technology-heading">
+        <div className="technology-heading" data-reveal>
           <div>
             <p className="eyebrow">Tools / the working ecosystem</p>
             <h2 id="technology-title">The tools behind <span>the work.</span></h2>
@@ -194,7 +194,7 @@ export function TechnologyGlobe() {
           <p className="section-lead">A changing toolkit across interfaces, application development and interactive experiences.</p>
         </div>
 
-        <div className="globe-layout">
+        <div className="globe-layout" data-reveal="soft">
           <div className="globe-visual" ref={wrapperRef}>
             <div className="globe-visual__aura" aria-hidden="true" />
             <canvas ref={canvasRef} className="globe-canvas" aria-label="Interactive globe of technologies. Hover over a node to reveal its name." />
