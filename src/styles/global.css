@@ -766,8 +766,8 @@ body { font-family: var(--font-body); }
   .site-nav { top: 14px; left: 14px; width: 56px; height: 56px; min-height: 56px; max-height: 56px; padding: 6px; }
   .site-nav.is-expanded,
   .site-nav:focus-within { width: 210px; height: min(326px, calc(100vh - 28px)); max-height: calc(100vh - 28px); }
-  .site-nav:hover { width: 56px; height: 56px; max-height: 56px; }
-  .site-nav:hover .site-nav__links { height: 0; max-height: 0; opacity: 0; pointer-events: none; }
+  .site-nav:hover:not(.is-expanded):not(:focus-within) { width: 56px; height: 56px; max-height: 56px; }
+  .site-nav:hover:not(.is-expanded):not(:focus-within) .site-nav__links { height: 0; max-height: 0; opacity: 0; pointer-events: none; }
   .site-nav.is-expanded .site-nav__links,
   .site-nav:focus-within .site-nav__links { height: 258px; max-height: 258px; opacity: 1; pointer-events: auto; }
   .about-section, .skills-section, .projects-section, .technology-section, .contact-section {
@@ -800,4 +800,17 @@ body { font-family: var(--font-body); }
 @media (prefers-reduced-motion: reduce) {
   [data-reveal] { opacity: 1; transform: none; filter: none; transition: none; }
   .site-nav, .site-nav__links, .site-nav__link, .ether-cube, .ether-panel { animation: none !important; transition: none !important; }
+}
+
+
+/* The hero copy arrives with a quiet, one-time entrance. */
+.hero__content {
+  animation: hero-copy-enter 920ms var(--ease-emphasis) 120ms both;
+}
+@keyframes hero-copy-enter {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); filter: blur(3px); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero__content { animation: none; }
 }
