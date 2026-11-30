@@ -5,25 +5,64 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 gsap.registerPlugin(ScrollTrigger)
 
 const projects = [
-  { id:'teddy', number:'01', title:'Teddy Bud', category:'COMPANION / PRODUCT', description:'A little room to breathe. A comforting companion experience shaped around personal expression, everyday pressure and privacy.', status:'PRODUCT', tone:'warm', mark:'teddy bud', detail:'A softer kind of technology', href:'https://github.com/Harry-Jees/Teddy-Bud', link:'Explore project' },
-  { id:'ether', number:'02', title:'ETHER', category:'PERSONAL INTELLIGENT AGENT', description:'An agentic system exploring the connection between knowledge, tools and purposeful action.', status:'IN DEVELOPMENT', tone:'blue', mark:'E', detail:'Intelligence, orchestrated.', },
-  { id:'titan', number:'03', title:'Titan', category:'AUTONOMOUS AGENT', description:'A research-driven autonomous agent exploring structured knowledge retrieval and long-running task execution.', status:'IN DEVELOPMENT', tone:'steel', mark:'TITAN', detail:'Research into action.', href:'https://github.com/Harry-Jees/Titan', link:'Explore repository' },
-  { id:'cudl', number:'04', title:'CUDL', category:'CREATIVE UNIFIED DESIGN LANGUAGE', description:'A unified design language intended to help applications express coherent interfaces across platforms.', status:'IN DEVELOPMENT', tone:'green', mark:'Aa', detail:'One language. Many expressions.', href:'https://github.com/Harry-Jees/CUDL', link:'Explore repository' },
+  { id:'teddy', number:'01', title:'Teddy Bud', category:'COMPANION / PRODUCT', description:'A private, supportive companion for everyday conversations, personal reflection and emotional breathing room. Built around a warm Cozy UI and device-first privacy.', status:'PRODUCT', tone:'warm', mark:'teddy bud', detail:'A little room to breathe.', href:'https://teddybud.vercel.app/', link:'Visit product', repo:'https://github.com/Harry-Jees/Teddy-Bud', story:'https://dev.to/harry_jees/building-teddy-bud-a-students-journey-into-ai-agentic-development-and-product-building-4h74' },
+  { id:'ether', number:'02', title:'ETHER', category:'PERSONAL INTELLIGENT AGENT', description:'A personal agent concept shaped around contextual memory, tool use, autonomous workflows and a more capable human–computer interface.', status:'IN DEVELOPMENT', tone:'blue', mark:'E', detail:'Intelligence, orchestrated.', },
+  { id:'titan', number:'03', title:'Titan', category:'AUTONOMOUS AGENT', description:'An autonomous research system focused on structured knowledge gathering, retrieval, persistent context and useful execution.', status:'IN DEVELOPMENT', tone:'steel', mark:'TITAN', detail:'Research into action.', href:'https://github.com/Harry-Jees/Titan', link:'Explore repository' },
+  { id:'cudl', number:'04', title:'CUDL', category:'CREATIVE UNIFIED DESIGN LANGUAGE', description:'Creative Unified Design Language: a cross-platform design language for expressing coherent interfaces through one portable specification.', status:'IN DEVELOPMENT', tone:'green', mark:'Aa', detail:'One language. Many expressions.', href:'https://github.com/Harry-Jees/CUDL', link:'Explore repository' },
   { id:'youth', number:'05', title:'Youth Korp', category:'COMMUNITY / INCUBATION', description:'A student-focused project incubation community helping ideas move towards real products through learning and collaboration.', status:'COMMUNITY PROJECT', tone:'paper', mark:'YK', detail:'Ideas grow together.' },
 ]
 
 function ProjectArtwork({ project }) {
+  const icon = (slug, color) => `https://cdn.simpleicons.org/${slug}/${color}`
   return (
     <div className={'cinematic-art cinematic-art--' + project.tone} aria-hidden="true">
-      <div className="cinematic-art__light" />
-      <div className="cinematic-art__grid" />
-      {project.id === 'teddy' && <div className="art-teddy"><div className="art-teddy__orb" /><div className="art-teddy__face"><i /><i /><b /></div><div className="art-teddy__body" /><span className="art-teddy__word">a little room<br/>to breathe.</span></div>}
-      {project.id === 'ether' && <div className="art-ether"><div className="art-ether__halo art-ether__halo--one" /><div className="art-ether__halo art-ether__halo--two" /><div className="art-ether__core"><span>ETHER</span><i /><i /></div><span className="art-ether__orbit-label art-ether__orbit-label--one">MEMORY</span><span className="art-ether__orbit-label art-ether__orbit-label--two">TOOLS</span><span className="art-ether__orbit-label art-ether__orbit-label--three">INTENT</span></div>}
-      {project.id === 'titan' && <div className="art-titan"><div className="art-titan__slab" /><div className="art-titan__beam" /><div className="art-titan__word">TITAN<span> / AUTONOMOUS SYSTEMS</span></div><div className="art-titan__coordinates">RESEARCH<br/>RETRIEVAL<br/>EXECUTION</div></div>}
-      {project.id === 'cudl' && <div className="art-cudl"><div className="art-cudl__window"><div className="art-cudl__bar"><i/><i/><i/></div><div className="art-cudl__type">Aa</div><div className="art-cudl__swatches"><i/><i/><i/><i/></div><div className="art-cudl__lines"><i/><i/><i/></div></div><div className="art-cudl__word">DESIGN, <em>UNIFIED.</em></div></div>}
-      {project.id === 'youth' && <div className="art-youth"><div className="art-youth__sun" /><div className="art-youth__orbit art-youth__orbit--one" /><div className="art-youth__orbit art-youth__orbit--two" /><div className="art-youth__monogram">YK</div><span>MAKE ROOM FOR WHAT'S NEXT</span></div>}
       <div className="cinematic-art__index">HJ — {project.number} / 05</div>
       <div className="cinematic-art__caption">{project.category}</div>
+      {project.id === 'teddy' && (
+        <div className="project-asset project-asset--teddy">
+          <img src="https://raw.githubusercontent.com/Harry-Jees/Teddy-Bud/main/client/assets/teddy-bud-logo.png" alt="" loading="lazy" />
+          <span>COZY UI / PRIVATE COMPANION</span>
+        </div>
+      )}
+      {project.id === 'ether' && (
+        <div className="project-asset project-asset--identity">
+          <span className="project-asset__word">ETHER</span>
+          <p>PERSONAL INTELLIGENCE · CONTEXT · ACTION</p>
+          <div className="project-asset__brands">
+            <img src={icon('openai', 'FFFFFF')} alt="" loading="lazy" />
+            <img src={icon('cloudflare', 'F38020')} alt="" loading="lazy" />
+            <img src={icon('github', 'FFFFFF')} alt="" loading="lazy" />
+          </div>
+        </div>
+      )}
+      {project.id === 'titan' && (
+        <div className="project-asset project-asset--identity">
+          <span className="project-asset__word">TITAN</span>
+          <p>AUTONOMOUS RESEARCH SYSTEM</p>
+          <div className="project-asset__brands">
+            <img src={icon('python', '3776AB')} alt="" loading="lazy" />
+            <img src={icon('cloudflare', 'F38020')} alt="" loading="lazy" />
+            <img src={icon('github', 'FFFFFF')} alt="" loading="lazy" />
+          </div>
+        </div>
+      )}
+      {project.id === 'cudl' && (
+        <div className="project-asset project-asset--identity">
+          <span className="project-asset__word">CUDL</span>
+          <p>CREATIVE UNIFIED DESIGN LANGUAGE</p>
+          <div className="project-asset__brands">
+            <img src={icon('javascript', 'F7DF1E')} alt="" loading="lazy" />
+            <img src={icon('python', '3776AB')} alt="" loading="lazy" />
+            <img src={icon('react', '61DAFB')} alt="" loading="lazy" />
+          </div>
+        </div>
+      )}
+      {project.id === 'youth' && (
+        <div className="project-asset project-asset--youth">
+          <img src="/yklogo.avif" alt="" loading="lazy" />
+          <span>COMMUNITY · IDEAS · COLLABORATION</span>
+        </div>
+      )}
     </div>
   )
 }
@@ -111,7 +150,7 @@ export function Projects() {
                 <div className="cinematic-project__visual"><ProjectArtwork project={project} /><div className="cinematic-project__visual-title">{project.mark}</div></div>
                 <div className="cinematic-project__meta">
                   <div className="cinematic-project__copy"><p>{project.category}</p><h3 className="cinematic-project__title">{project.title}</h3><span>{project.detail}</span></div>
-                  <div className="cinematic-project__description"><p>{project.description}</p><div><span className="cinematic-project__status"><i/>{project.status}</span>{project.href && <a href={project.href} target="_blank" rel="noreferrer">{project.link}<b>↗</b></a>}</div></div>
+                  <div className="cinematic-project__description"><p>{project.description}</p><div><span className="cinematic-project__status"><i/>{project.status}</span>{project.href && <a href={project.href} target="_blank" rel="noreferrer">{project.link}<b>↗</b></a>}{project.repo && <a href={project.repo} target="_blank" rel="noreferrer">Source<b>↗</b></a>}{project.story && <a href={project.story} target="_blank" rel="noreferrer">Build story<b>↗</b></a>}</div></div>
                 </div>
               </article>
             ))}
