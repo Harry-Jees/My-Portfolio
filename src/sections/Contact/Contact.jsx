@@ -1,8 +1,8 @@
 const links = [
   { label: 'Email', value: 'harryjees@gmail.com', href: 'mailto:harryjees@gmail.com', detail: 'For conversations and opportunities' },
-  { label: 'GitHub', value: 'Harry-Jees', href: 'https://github.com/Harry-Jees', detail: 'Code, experiments and projects', external: true },
-  { label: 'LinkedIn', value: 'Harry Jees', href: 'https://www.linkedin.com/in/harry-jees', detail: 'Professional updates and connections', external: true },
-  { label: 'DEV Community', value: '@harry_jees', href: 'https://dev.to/harry_jees', detail: 'Build notes, experiments and learning', external: true },
+  { label: 'GitHub', value: 'Harry-Jees', href: 'https://github.com/Harry-Jees', detail: 'Code, experiments and projects', icon: 'https://cdn.simpleicons.org/github/181717', external: true },
+  { label: 'LinkedIn', value: 'Harry Jees', href: 'https://www.linkedin.com/in/harry-jees', detail: 'Professional updates and connections', icon: 'https://cdn.simpleicons.org/linkedin/0A66C2', external: true },
+  { label: 'DEV Community', value: '@harry_jees', href: 'https://dev.to/harry_jees', detail: 'Build notes, experiments and learning', icon: 'https://cdn.simpleicons.org/devdotto/FFFFFF', external: true },
 ]
 
 export function Contact() {
@@ -22,6 +22,7 @@ export function Contact() {
             {links.map((link, index) => (
               <a className="contact-link" href={link.href} key={link.label} target={link.external ? '_blank' : undefined} rel={link.external ? 'noreferrer' : undefined}>
                 <span className="contact-link__number">0{index + 1}</span>
+                {link.icon && <img className="contact-link__icon" src={link.icon} alt="" loading="lazy" />}
                 <span className="contact-link__content">
                   <span className="contact-link__label">{link.label}</span>
                   <strong>{link.value}</strong>
