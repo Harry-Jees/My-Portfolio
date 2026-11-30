@@ -47,24 +47,26 @@ function getSamples(canvas, count, scaleX, scaleY, minimumBrightness = 24) {
 
 function buildTargets(count) {
   const nameCanvas = document.createElement('canvas')
-  nameCanvas.width = 1600
-  nameCanvas.height = 420
+  nameCanvas.width = 1900
+  nameCanvas.height = 500
   const nameContext = nameCanvas.getContext('2d')
   nameContext.fillStyle = '#000'
   nameContext.fillRect(0, 0, nameCanvas.width, nameCanvas.height)
   nameContext.fillStyle = '#fff'
-  nameContext.font = '700 176px "Space Grotesk", Arial, sans-serif'
+  nameContext.font = '800 198px "Manrope", Arial, sans-serif'
+  nameContext.letterSpacing = '-8px'
   nameContext.textAlign = 'center'
   nameContext.textBaseline = 'middle'
-  nameContext.fillText('HARRY JEES', 800, 220)
-  const name = getSamples(nameCanvas, count, 8.5, 2.25, 30)
+  nameContext.fillText('HARRY JEES', 950, 260)
+  const name = getSamples(nameCanvas, count, 9.1, 2.5, 18)
 
   const portraitCanvas = document.createElement('canvas')
   portraitCanvas.width = 560
   portraitCanvas.height = 620
   const portraitContext = portraitCanvas.getContext('2d', { willReadFrequently: true })
   const image = new Image()
-  image.src = '/portrait.png'
+  image.crossOrigin = 'anonymous'
+  image.src = 'https://avatars.githubusercontent.com/u/270143563?v=4'
 
   const portraitReady = new Promise((resolve) => {
     image.onload = () => {
@@ -93,7 +95,7 @@ export function Hero() {
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const mobile = window.matchMedia('(max-width: 700px)').matches
-    const count = mobile ? 4200 : 8200
+    const count = mobile ? 12500 : 26000
     let renderer
     let frame = 0
     let disposed = false
@@ -135,10 +137,10 @@ export function Hero() {
     geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
     geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3))
     const material = new THREE.PointsMaterial({
-      size: mobile ? 0.034 : 0.024,
+      size: mobile ? 0.025 : 0.018,
       vertexColors: true,
       transparent: true,
-      opacity: 0.92,
+      opacity: 0.96,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
       sizeAttenuation: true,
