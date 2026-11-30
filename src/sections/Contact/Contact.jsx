@@ -1,5 +1,5 @@
 const links = [
-  { label: 'Email', value: 'harryjees@gmail.com', href: 'mailto:harryjees@gmail.com', detail: 'For conversations and opportunities' },
+  { label: 'Email', value: 'harryjees@gmail.com', href: 'mailto:harryjees@gmail.com', detail: 'For conversations and opportunities', icon: 'https://cdn.simpleicons.org/gmail/EA4335' },
   { label: 'GitHub', value: 'Harry-Jees', href: 'https://github.com/Harry-Jees', detail: 'Code, experiments and projects', icon: 'https://cdn.simpleicons.org/github/181717', external: true },
   { label: 'LinkedIn', value: 'Harry Jees', href: 'https://www.linkedin.com/in/harry-jees', detail: 'Professional updates and connections', icon: 'https://cdn.simpleicons.org/linkedin/0A66C2', external: true },
   { label: 'DEV Community', value: '@harry_jees', href: 'https://dev.to/harry_jees', detail: 'Build notes, experiments and learning', icon: 'https://cdn.simpleicons.org/devdotto/FFFFFF', external: true },
