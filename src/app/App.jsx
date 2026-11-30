@@ -1,25 +1,27 @@
-import { AnimationFoundation } from './foundation/AnimationFoundation.jsx'
+import { SiteNav } from '../components/SiteNav.jsx'
+import { EtherCompanion } from '../components/EtherCompanion.jsx'
 import { Hero } from '../sections/Hero/Hero.jsx'
 import { About } from '../sections/About/About.jsx'
 import { Skills } from '../sections/Skills/Skills.jsx'
 import { Projects } from '../sections/Projects/Projects.jsx'
-import { YouthKorp } from '../sections/YouthKorp/YouthKorp.jsx'
-import { Knowledge } from '../sections/Knowledge/Knowledge.jsx'
+import { TechnologyGlobe } from '../sections/TechnologyGlobe/TechnologyGlobe.jsx'
 import { Contact } from '../sections/Contact/Contact.jsx'
 
 function App() {
   return (
-    <AnimationFoundation>
-      <main id="main-content" tabIndex={-1} className="app-shell" aria-label="Harry Jees portfolio">
+    <>
+      <a className="skip-link" href="#main-content">Skip to content</a>
+      <SiteNav />
+      <main id="main-content" className="app-shell">
         <Hero />
         <About />
         <Skills />
         <Projects />
-        <YouthKorp />
-        <Knowledge />
+        <TechnologyGlobe />
         <Contact />
       </main>
-    </AnimationFoundation>
+      <EtherCompanion />
+    </>
   )
 }
 

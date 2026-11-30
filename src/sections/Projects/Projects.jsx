@@ -1,104 +1,128 @@
-import { useEffect, useRef, useState } from 'react'
-import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { projects } from './projectData.js'
+import { useRef } from 'react'
 
-function clamp(value, min, max) {
-  return Math.min(max, Math.max(min, value))
+const projects = [
+  {
+    id: 'teddy',
+    number: '01',
+    title: 'Teddy Bud',
+    category: 'Product / Companion experience',
+    status: 'Product',
+    description: 'A comforting, adaptable companion experience designed around the realities of modern stress, personal expression and privacy.',
+    detail: 'A product built around a recognisable identity, thoughtful interaction and a warm interface language.',
+    stack: ['React', 'Cloudflare Workers', 'Product design'],
+    href: 'https://github.com/Harry-Jees/Teddy-Bud',
+    linkLabel: 'View on GitHub',
+  },
+  {
+    id: 'ether',
+    number: '02',
+    title: 'ETHER',
+    category: 'Personal agent',
+    status: 'In development',
+    description: 'A personal intelligent agent concept focused on connecting knowledge, tools and purposeful actions through one coherent system.',
+    detail: 'Exploring the architecture and interaction model for a capable, always-available assistant.',
+    stack: ['Agent architecture', 'Knowledge systems', 'Automation'],
+  },
+  {
+    id: 'titan',
+    number: '03',
+    title: 'Titan',
+    category: 'Autonomous agent',
+    status: 'In development',
+    description: 'An autonomous agent project exploring structured research, knowledge retrieval and long-running task execution.',
+    detail: 'Designed around making research and accumulated context useful for future work.',
+    stack: ['Python', 'RAG', 'Agent workflows'],
+    href: 'https://github.com/Harry-Jees/Titan',
+    linkLabel: 'View repository',
+  },
+  {
+    id: 'cudl',
+    number: '04',
+    title: 'CUDL',
+    category: 'Design language',
+    status: 'In development',
+    description: 'Creative Unified Design Language — a shared design language intended to help applications express coherent interfaces across platforms.',
+    detail: 'A cross-platform approach to reusable design intent and platform-aware presentation.',
+    stack: ['Design systems', 'Declarative UI', 'Cross-platform'],
+    href: 'https://github.com/Harry-Jees/CUDL',
+    linkLabel: 'View repository',
+  },
+  {
+    id: 'youth',
+    number: '05',
+    title: 'Youth Korp',
+    category: 'Community / Incubation',
+    status: 'Community project',
+    description: 'A student-focused project incubation community built around helping ideas move towards real products through learning and collaboration.',
+    detail: 'A community-oriented initiative connecting student creativity with building and experimentation.',
+    stack: ['Community', 'Product incubation', 'Collaboration'],
+  },
+]
+
+function ProjectArtwork({ type }) {
+  return (
+    <div className={'project-art project-art--' + type} aria-hidden="true">
+      <span className="project-art__shape project-art__shape--one" />
+      <span className="project-art__shape project-art__shape--two" />
+      <span className="project-art__shape project-art__shape--three" />
+      <span className="project-art__grid" />
+      <span className="project-art__core" />
+    </div>
+  )
 }
 
 export function Projects() {
-  const rootRef = useRef(null)
-  const stageRef = useRef(null)
-  const introRef = useRef(null)
-  const descriptionRef = useRef(null)
-  const activeIndexRef = useRef(0)
-  const scrollProgressRef = useRef(0)
-  const manualSelectionProgressRef = useRef(null)
-  const [activeIndex, setActiveIndex] = useState(0)
+  const railRef = useRef(null)
 
-  const activeProject = projects[activeIndex]
-
-  const selectProject = (index) => {
-    manualSelectionProgressRef.current = scrollProgressRef.current
-    activeIndexRef.current = index
-    setActiveIndex(index)
+  const moveRail = (direction) => {
+    if (!railRef.current) return
+    const distance = Math.min(railRef.current.clientWidth * 0.82, 620)
+    railRef.current.scrollBy({ left: direction * distance, behavior: 'smooth' })
   }
 
-  useEffect(() => {
-    const root = rootRef.current
-    const stage = stageRef.current
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const context = gsap.context(() => {
-      gsap.set([introRef.current, descriptionRef.current], {
-        opacity: 0,
-        y: reducedMotion ? 0 : 28,
-      })
-
-      ScrollTrigger.create({
-        trigger: root,
-        pin: stage,
-        start: 'top top',
-        end: () => `+=${window.matchMedia('(max-width: 768px)').matches ? 2400 : 3200}`,
-        scrub: 0.35,
-        anticipatePin: 1,
-        invalidateOnRefresh: true,
-        onUpdate: (self) => {
-          const progress = self.progress
-          const reveal = clamp(progress / 0.24, 0, 1)
-          const easedReveal = reveal * reveal * (3 - 2 * reveal)
-          const index = Math.min(projects.length - 1, Math.floor(clamp(progress * projects.length, 0, projects.length - 0.001)))
-          scrollProgressRef.current = progress
-
-          gsap.set(introRef.current, { opacity: easedReveal, y: reducedMotion ? 0 : (1 - easedReveal) * 28 })
-          gsap.set(descriptionRef.current, { opacity: clamp((reveal - 0.34) * 1.3, 0, 1), y: reducedMotion ? 0 : (1 - clamp((reveal - 0.34) * 1.3, 0, 1)) * 18 })
-
-          if (manualSelectionProgressRef.current !== null && Math.abs(progress - manualSelectionProgressRef.current) < 0.08) return
-          manualSelectionProgressRef.current = null
-          if (index !== activeIndexRef.current) {
-            activeIndexRef.current = index
-            setActiveIndex(index)
-          }
-        },
-      })
-
-      ScrollTrigger.refresh()
-    }, root)
-
-    return () => context.revert()
-  }, [])
-
   return (
-    <section ref={rootRef} className="projects" aria-labelledby="projects-title">
-      <div ref={stageRef} className="projects__stage">
-        <div ref={introRef} className="projects__intro">
-          <p className="projects__eyebrow">Projects / proof of work</p>
-          <h2 id="projects-title">What I create.</h2>
-        </div>
-
-        <nav className="projects__navigation" aria-label="Projects">
-          {projects.map((project, index) => (
-            <button
-              key={project.id}
-              type="button"
-              className={`projects__tab ${index === activeIndex ? 'is-active' : ''}`}
-              aria-pressed={index === activeIndex}
-              onClick={() => selectProject(index)}
-            >
-              <span className="projects__tab-number">{project.number}</span>
-              <span>{project.title}</span>
-            </button>
-          ))}
-        </nav>
-
-        <div ref={descriptionRef} className="projects__description" aria-live="polite">
-          <p className="projects__project-number">PROJECT {activeProject.number}</p>
-          <h3>{activeProject.title}</h3>
-          <p className="projects__body">{activeProject.description}</p>
-          <div className="projects__context" aria-label={`${activeProject.title} context`}>
-            {activeProject.context.map((item) => <span key={item}>{item}</span>)}
+    <section className="section projects-section theme-light" id="projects" aria-labelledby="projects-title">
+      <div className="section-shell section-shell--wide">
+        <div className="projects-heading">
+          <div>
+            <p className="eyebrow eyebrow--dark">Selected work / in progress</p>
+            <h2 id="projects-title">Things I've <span>been building.</span></h2>
+          </div>
+          <div className="projects-controls" aria-label="Project gallery controls">
+            <button type="button" onClick={() => moveRail(-1)} aria-label="Scroll projects left">←</button>
+            <button type="button" onClick={() => moveRail(1)} aria-label="Scroll projects right">→</button>
           </div>
         </div>
+        <p className="section-lead section-lead--dark projects-intro">A selection of products, experiments and systems — each at a different point in its journey.</p>
+
+        <div className="project-rail" ref={railRef} tabIndex={0} aria-label="Project gallery">
+          {projects.map((project) => (
+            <article className="project-card" key={project.id}>
+              <div className="project-card__visual">
+                <ProjectArtwork type={project.id} />
+                <span className="project-card__number">{project.number}</span>
+                <span className="project-card__status">{project.status}</span>
+              </div>
+              <div className="project-card__body">
+                <p className="project-card__category">{project.category}</p>
+                <h3>{project.title}</h3>
+                <p className="project-card__description">{project.description}</p>
+                <p className="project-card__detail">{project.detail}</p>
+                <div className="project-tags">
+                  {project.stack.map((item) => <span key={item}>{item}</span>)}
+                </div>
+                {project.href ? (
+                  <a className="project-link" href={project.href} target="_blank" rel="noreferrer">
+                    {project.linkLabel} <span aria-hidden="true">↗</span>
+                  </a>
+                ) : (
+                  <span className="project-link project-link--quiet">More details coming as it develops</span>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+        <div className="project-rail-hint"><span /> Drag or scroll to explore the project space</div>
       </div>
     </section>
   )

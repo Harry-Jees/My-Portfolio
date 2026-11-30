@@ -1,327 +1,249 @@
 import { useEffect, useRef } from 'react'
-import { gsap } from 'gsap'
-import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import * as THREE from 'three'
-import portraitUrl from '../../../portrait.png'
 
-const PARTICLE_COUNT_DESKTOP = 26000
-const PARTICLE_COUNT_MOBILE = 11000
+const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
+const mix = (a, b, amount) => a + (b - a) * amount
 
-function sampleCanvas(canvas, limit) {
+function getSamples(canvas, count, scaleX, scaleY, minimumBrightness = 24) {
   const context = canvas.getContext('2d', { willReadFrequently: true })
-  const { width, height } = canvas
-  const pixels = context.getImageData(0, 0, width, height).data
-  const samples = []
-  const stride = Math.max(2, Math.ceil(Math.sqrt((width * height) / (limit * 2))))
+  const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data
+  const candidates = []
+  const stride = Math.max(2, Math.floor(Math.sqrt((canvas.width * canvas.height) / (count * 1.7))))
 
-  for (let y = 0; y < height; y += stride) {
-    for (let x = 0; x < width; x += stride) {
-      const index = (y * width + x) * 4
+  for (let y = 0; y < canvas.height; y += stride) {
+    for (let x = 0; x < canvas.width; x += stride) {
+      const index = (y * canvas.width + x) * 4
       const r = pixels[index]
       const g = pixels[index + 1]
       const b = pixels[index + 2]
-      const a = pixels[index + 3]
-      const luminance = r * 0.2126 + g * 0.7152 + b * 0.0722
-
-      // The supplied portrait is JPEG data inside a .png file, so its black
-      // background has to be treated as the subject mask instead of alpha.
-      if (a > 12 && luminance > 24) samples.push({ x, y, r, g, b })
+      const brightness = r * 0.2126 + g * 0.7152 + b * 0.0722
+      if (pixels[index + 3] > 12 && brightness > minimumBrightness) {
+        candidates.push({
+          x: (x / canvas.width - 0.5) * scaleX,
+          y: (0.5 - y / canvas.height) * scaleY,
+          z: (Math.random() - 0.5) * 0.18,
+          r: r / 255,
+          g: g / 255,
+          b: b / 255,
+        })
+      }
     }
   }
 
-  return samples
-}
-
-function createNameTargets(count) {
-  const canvas = document.createElement('canvas')
-  canvas.width = 1800
-  canvas.height = 520
-  const context = canvas.getContext('2d')
-  context.fillStyle = '#000'
-  context.fillRect(0, 0, canvas.width, canvas.height)
-  context.fillStyle = '#fff'
-  context.font = '600 145px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
-  context.textAlign = 'center'
-  context.textBaseline = 'middle'
-  context.fillText('HARRY JEES', canvas.width / 2, canvas.height / 2 + 12)
-
-  const samples = sampleCanvas(canvas, count)
   const positions = new Float32Array(count * 3)
   const colors = new Float32Array(count * 3)
-
   for (let i = 0; i < count; i += 1) {
-    const source = samples[i % samples.length]
+    const sample = candidates[i % Math.max(candidates.length, 1)] || { x: 0, y: 0, z: 0, r: 0.8, g: 0.9, b: 1 }
     const index = i * 3
-    positions[index] = (source.x / canvas.width - 0.5) * 7.2
-    positions[index + 1] = (0.5 - source.y / canvas.height) * 2.8
-    positions[index + 2] = (Math.random() - 0.5) * 0.12
-    colors[index] = 0.95
-    colors[index + 1] = 0.97
-    colors[index + 2] = 0.94
+    positions[index] = sample.x
+    positions[index + 1] = sample.y
+    positions[index + 2] = sample.z
+    colors[index] = sample.r
+    colors[index + 1] = sample.g
+    colors[index + 2] = sample.b
   }
-
   return { positions, colors }
 }
 
-function createPortraitTargets(image, count) {
-  const canvas = document.createElement('canvas')
-  const scale = Math.min(1, 720 / image.width)
-  canvas.width = Math.floor(image.width * scale)
-  canvas.height = Math.floor(image.height * scale)
-  const context = canvas.getContext('2d', { willReadFrequently: true })
-  context.drawImage(image, 0, 0, canvas.width, canvas.height)
-  const samples = sampleCanvas(canvas, count)
-  const positions = new Float32Array(count * 3)
-  const colors = new Float32Array(count * 3)
-  const heightScale = 6.2 / canvas.height
+function buildTargets(count) {
+  const nameCanvas = document.createElement('canvas')
+  nameCanvas.width = 1600
+  nameCanvas.height = 420
+  const nameContext = nameCanvas.getContext('2d')
+  nameContext.fillStyle = '#000'
+  nameContext.fillRect(0, 0, nameCanvas.width, nameCanvas.height)
+  nameContext.fillStyle = '#fff'
+  nameContext.font = '700 176px "Space Grotesk", Arial, sans-serif'
+  nameContext.textAlign = 'center'
+  nameContext.textBaseline = 'middle'
+  nameContext.fillText('HARRY JEES', 800, 220)
+  const name = getSamples(nameCanvas, count, 8.5, 2.25, 30)
 
-  for (let i = 0; i < count; i += 1) {
-    const source = samples[i % samples.length]
-    const index = i * 3
-    positions[index] = (source.x - canvas.width / 2) * heightScale
-    positions[index + 1] = (canvas.height / 2 - source.y) * heightScale
-    positions[index + 2] = (Math.random() - 0.5) * 0.24
-    colors[index] = source.r / 255
-    colors[index + 1] = source.g / 255
-    colors[index + 2] = source.b / 255
-  }
+  const portraitCanvas = document.createElement('canvas')
+  portraitCanvas.width = 560
+  portraitCanvas.height = 620
+  const portraitContext = portraitCanvas.getContext('2d', { willReadFrequently: true })
+  const image = new Image()
+  image.src = '/portrait.png'
 
-  return { positions, colors }
-}
+  const portraitReady = new Promise((resolve) => {
+    image.onload = () => {
+      portraitContext.fillStyle = '#000'
+      portraitContext.fillRect(0, 0, portraitCanvas.width, portraitCanvas.height)
+      const scale = Math.min(portraitCanvas.width / image.width, portraitCanvas.height / image.height)
+      const width = image.width * scale
+      const height = image.height * scale
+      portraitContext.drawImage(image, (portraitCanvas.width - width) / 2, (portraitCanvas.height - height) / 2, width, height)
+      resolve(getSamples(portraitCanvas, count, 5.35, 5.95, 28))
+    }
+    image.onerror = () => resolve(name)
+  })
 
-function createScatter(count, radius = 8) {
-  const positions = new Float32Array(count * 3)
-  const directions = new Float32Array(count * 3)
-
-  for (let i = 0; i < count; i += 1) {
-    const index = i * 3
-    const theta = Math.random() * Math.PI * 2
-    const phi = Math.acos(2 * Math.random() - 1)
-    const x = Math.sin(phi) * Math.cos(theta)
-    const y = Math.sin(phi) * Math.sin(theta)
-    const z = Math.cos(phi)
-    positions[index] = x * radius * (0.6 + Math.random() * 0.7)
-    positions[index + 1] = y * radius * (0.6 + Math.random() * 0.7)
-    positions[index + 2] = z * radius * (0.6 + Math.random() * 0.7)
-    directions[index] = x * (2 + Math.random() * 4)
-    directions[index + 1] = y * (2 + Math.random() * 4)
-    directions[index + 2] = z * (2 + Math.random() * 4)
-  }
-
-  return { positions, directions }
-}
-
-function lerp(a, b, amount) {
-  return a + (b - a) * amount
+  return { name, portraitReady }
 }
 
 export function Hero() {
   const rootRef = useRef(null)
-  const stageRef = useRef(null)
   const canvasRef = useRef(null)
-  const leftCopyRef = useRef(null)
-  const rightCopyRef = useRef(null)
-  const technicalRef = useRef(null)
 
   useEffect(() => {
     const root = rootRef.current
-    const stage = stageRef.current
     const canvas = canvasRef.current
-    const count = window.matchMedia('(max-width: 768px)').matches
-      ? PARTICLE_COUNT_MOBILE
-      : PARTICLE_COUNT_DESKTOP
+    if (!root || !canvas) return undefined
+
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const mobile = window.matchMedia('(max-width: 700px)').matches
+    const count = mobile ? 4200 : 8200
+    let renderer
+    let frame = 0
+    let disposed = false
+    let portraitTargets
+    const pointer = { x: 0, y: 0 }
+    const scroll = { progress: 0 }
+
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: !mobile, powerPreference: 'high-performance' })
+    } catch {
+      canvas.hidden = true
+      return undefined
+    }
+
     const scene = new THREE.Scene()
-    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100)
-    camera.position.set(0, 0, 8.4)
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75))
+    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 60)
+    camera.position.set(0, 0, 10)
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.6))
     renderer.outputColorSpace = THREE.SRGBColorSpace
 
-    const name = createNameTargets(count)
-    const scatter = createScatter(count)
-    const positions = new Float32Array(scatter.positions)
-    const colors = new Float32Array(name.colors)
+    const targets = buildTargets(count)
+    const spread = new Float32Array(count * 3)
+    const positions = new Float32Array(targets.name.positions)
+    const colors = new Float32Array(targets.name.colors)
+
+    for (let i = 0; i < count; i += 1) {
+      const index = i * 3
+      const theta = Math.random() * Math.PI * 2
+      const phi = Math.acos(2 * Math.random() - 1)
+      const radius = 1.8 + Math.random() * 3.2
+      spread[index] = Math.sin(phi) * Math.cos(theta) * radius
+      spread[index + 1] = Math.sin(phi) * Math.sin(theta) * radius
+      spread[index + 2] = Math.cos(phi) * radius
+    }
+
     const geometry = new THREE.BufferGeometry()
     geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
     geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3))
     const material = new THREE.PointsMaterial({
-      size: window.matchMedia('(max-width: 768px)').matches ? 0.035 : 0.022,
+      size: mobile ? 0.034 : 0.024,
       vertexColors: true,
       transparent: true,
-      opacity: 0.94,
+      opacity: 0.92,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
       sizeAttenuation: true,
     })
-    const points = new THREE.Points(geometry, material)
-    scene.add(points)
-
-    const state = { progress: 0 }
-    let portrait = null
-    let animationFrame = 0
-    let running = true
-    let settledTimer = 0
-    const pointer = { x: 0, y: 0, active: false }
-    const onPointerMove = (event) => {
-      if (reducedMotion) return
-      const bounds = stage.getBoundingClientRect()
-      pointer.x = ((event.clientX - bounds.left) / bounds.width - 0.5) * 7.2
-      pointer.y = (0.5 - (event.clientY - bounds.top) / bounds.height) * 4.1
-      pointer.active = true
-      startRendering()
-      stopRenderingWhenIdle()
-    }
-    const onPointerLeave = () => {
-      pointer.active = false
-      startRendering()
-      stopRenderingWhenIdle()
-    }
-
-    const stopRenderingWhenIdle = () => {
-      clearTimeout(settledTimer)
-      settledTimer = window.setTimeout(() => {
-        running = false
-        cancelAnimationFrame(animationFrame)
-      }, 180)
-    }
+    const particles = new THREE.Points(geometry, material)
+    scene.add(particles)
 
     const resize = () => {
-      const width = stage.clientWidth
-      const height = stage.clientHeight
+      const width = root.clientWidth
+      const height = window.innerHeight
       camera.aspect = width / height
       camera.updateProjectionMatrix()
       renderer.setSize(width, height, false)
     }
 
+    const updateScroll = () => {
+      const rect = root.getBoundingClientRect()
+      const travel = Math.max(1, root.offsetHeight - window.innerHeight)
+      scroll.progress = clamp(-rect.top / travel, 0, 1)
+    }
+
+    const movePointer = (event) => {
+      pointer.x = (event.clientX / window.innerWidth - 0.5) * 2
+      pointer.y = (event.clientY / window.innerHeight - 0.5) * 2
+    }
+
     const render = () => {
-      if (!running) return
-      const progress = state.progress
-      const formation = Math.min(1, Math.max(0, (progress - 0.11) / 0.25))
-      const morph = formation * formation * (3 - 2 * formation)
-      const hold = Math.min(1, Math.max(0, (progress - 0.36) / 0.18))
-      const rotation = Math.min(1, Math.max(0, (progress - 0.51) / 0.19))
-      const explosion = Math.min(1, Math.max(0, (progress - 0.7) / 0.3))
-      const easeExplosion = explosion * explosion * (3 - 2 * explosion)
-      const portraitTargets = portrait?.positions ?? name.positions
-      const portraitColors = portrait?.colors ?? name.colors
-      const ambient = reducedMotion ? 0 : Math.sin(performance.now() * 0.00045) * 0.018
+      if (disposed) return
+      const progress = reducedMotion ? 0.42 : scroll.progress
+      const morph = clamp((progress - 0.06) / 0.65, 0, 1)
+      const eased = morph * morph * (3 - 2 * morph)
+      const portrait = portraitTargets || targets.name
 
       for (let i = 0; i < count; i += 1) {
         const index = i * 3
-        const nameX = name.positions[index]
-        const nameY = name.positions[index + 1]
-        const nameZ = name.positions[index + 2]
-        const targetX = lerp(nameX, portraitTargets[index], morph)
-        const targetY = lerp(nameY, portraitTargets[index + 1], morph)
-        const targetZ = lerp(nameZ, portraitTargets[index + 2], morph)
-        let cursorX = 0
-        let cursorY = 0
-        if (pointer.active && !reducedMotion) {
-          const dx = targetX - pointer.x
-          const dy = targetY - pointer.y
-          const distance = Math.sqrt(dx * dx + dy * dy)
-          const radius = 0.72
-          if (distance < radius && distance > 0.001) {
-            const force = ((radius - distance) / radius) * 0.22
-            cursorX = (dx / distance) * force
-            cursorY = (dy / distance) * force
-          }
-        }
-        positions[index] = targetX + scatter.directions[index] * easeExplosion + ambient + cursorX
-        positions[index + 1] = targetY + scatter.directions[index + 1] * easeExplosion + cursorY
-        positions[index + 2] = targetZ + scatter.directions[index + 2] * easeExplosion
-        colors[index] = lerp(name.colors[index], portraitColors[index], morph)
-        colors[index + 1] = lerp(name.colors[index + 1], portraitColors[index + 1], morph)
-        colors[index + 2] = lerp(name.colors[index + 2], portraitColors[index + 2], morph)
+        const scatter = clamp((progress - 0.88) / 0.12, 0, 1)
+        const drift = Math.sin(i * 0.013 + performance.now() * 0.00032) * 0.012
+        const targetX = mix(targets.name.positions[index], portrait.positions[index], eased)
+        const targetY = mix(targets.name.positions[index + 1], portrait.positions[index + 1], eased)
+        const targetZ = mix(targets.name.positions[index + 2], portrait.positions[index + 2], eased)
+        const dx = targetX - pointer.x * 0.48
+        const dy = targetY - pointer.y * 0.38
+        const distance = Math.sqrt(dx * dx + dy * dy)
+        const push = !reducedMotion && distance < 0.72 ? (0.72 - distance) * 0.13 : 0
+
+        positions[index] = targetX + spread[index] * scatter + (distance ? dx / distance * push : 0) + drift
+        positions[index + 1] = targetY + spread[index + 1] * scatter + (distance ? dy / distance * push : 0)
+        positions[index + 2] = targetZ + spread[index + 2] * scatter
+        colors[index] = mix(targets.name.colors[index], portrait.colors[index], eased)
+        colors[index + 1] = mix(targets.name.colors[index + 1], portrait.colors[index + 1], eased)
+        colors[index + 2] = mix(targets.name.colors[index + 2], portrait.colors[index + 2], eased)
       }
 
       geometry.attributes.position.needsUpdate = true
       geometry.attributes.color.needsUpdate = true
-      const activeRotation = reducedMotion ? 0 : rotation * 0.42
-      points.rotation.y = activeRotation + Math.sin(performance.now() * 0.0003) * 0.012 * hold
-      points.rotation.x = reducedMotion ? 0 : Math.sin(rotation * Math.PI) * 0.06
-      camera.position.x = reducedMotion ? 0 : Math.sin(rotation * Math.PI * 0.9) * 0.42
-      camera.position.y = reducedMotion ? 0 : Math.sin(rotation * Math.PI) * 0.16
-      camera.position.z = 8.4 - morph * 0.55 + easeExplosion * 3.1
+      particles.rotation.y = reducedMotion ? 0 : pointer.x * 0.035
+      particles.rotation.x = reducedMotion ? 0 : -pointer.y * 0.025
+      camera.position.x = reducedMotion ? 0 : pointer.x * 0.12
+      camera.position.y = reducedMotion ? 0 : -pointer.y * 0.08
+      camera.position.z = 10 - eased * 0.8 + clamp((progress - 0.88) / 0.12, 0, 1) * 1.2
       camera.lookAt(0, 0, 0)
-      material.opacity = 0.94 - easeExplosion * 0.72
       renderer.render(scene, camera)
-      animationFrame = requestAnimationFrame(render)
+      if (!reducedMotion) frame = requestAnimationFrame(render)
     }
 
-    const startRendering = () => {
-      if (running) return
-      running = true
-      render()
-    }
-
-    const trigger = ScrollTrigger.create({
-      trigger: root,
-      pin: stage,
-      start: 'top top',
-      end: () => `+=${window.matchMedia('(max-width: 768px)').matches ? 4200 : 6000}`,
-      scrub: 0.35,
-      anticipatePin: 1,
-      invalidateOnRefresh: true,
-      onUpdate: (self) => {
-        state.progress = self.progress
-        startRendering()
-        stopRenderingWhenIdle()
-        gsap.set(leftCopyRef.current, {
-          xPercent: -self.progress * 115,
-          yPercent: -self.progress * 25,
-          rotation: -self.progress * 10,
-          opacity: 1 - self.progress * 0.92,
-        })
-        gsap.set(rightCopyRef.current, {
-          xPercent: self.progress * 115,
-          yPercent: self.progress * 25,
-          rotation: self.progress * 9,
-          opacity: 1 - self.progress * 0.92,
-        })
-        gsap.set(technicalRef.current, { opacity: 0.35 - self.progress * 0.28 })
-      },
-    })
-
-    const loader = new THREE.TextureLoader()
-    const texture = loader.load(portraitUrl, (loadedTexture) => {
-      portrait = createPortraitTargets(loadedTexture.image, count)
-      loadedTexture.dispose()
-      startRendering()
-      stopRenderingWhenIdle()
-    })
-    texture.colorSpace = THREE.SRGBColorSpace
-
+    const onResize = () => { resize(); updateScroll(); if (reducedMotion) render() }
     resize()
-    window.addEventListener('resize', resize)
-    stage.addEventListener('pointermove', onPointerMove, { passive: true })
-    stage.addEventListener('pointerleave', onPointerLeave)
+    updateScroll()
+    targets.portraitReady.then((result) => {
+      if (disposed) return
+      portraitTargets = result
+      if (reducedMotion) render()
+    })
+    window.addEventListener('scroll', updateScroll, { passive: true })
+    window.addEventListener('resize', onResize)
+    window.addEventListener('pointermove', movePointer, { passive: true })
     render()
-    stopRenderingWhenIdle()
 
     return () => {
-      clearTimeout(settledTimer)
-      cancelAnimationFrame(animationFrame)
-      trigger.kill()
-      window.removeEventListener('resize', resize)
-      stage.removeEventListener('pointermove', onPointerMove)
-      stage.removeEventListener('pointerleave', onPointerLeave)
+      disposed = true
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', updateScroll)
+      window.removeEventListener('resize', onResize)
+      window.removeEventListener('pointermove', movePointer)
       geometry.dispose()
       material.dispose()
       renderer.dispose()
-      scene.clear()
     }
   }, [])
 
   return (
-    <section ref={rootRef} className="hero" aria-labelledby="hero-title">
-      <div ref={stageRef} className="hero__stage">
+    <section className="hero" id="top" ref={rootRef} aria-labelledby="hero-title">
+      <div className="hero__sticky">
+        <div className="hero__ambient hero__ambient--blue" aria-hidden="true" />
+        <div className="hero__ambient hero__ambient--green" aria-hidden="true" />
         <canvas ref={canvasRef} className="hero__canvas" aria-hidden="true" />
-        <div className="hero__copy hero__copy--left" ref={leftCopyRef}>Hi, I am</div>
-        <h1 id="hero-title" className="sr-only">Harry Jees</h1>
-        <div className="hero__copy hero__copy--right" ref={rightCopyRef}>Welcome to my portfolio</div>
-        <div ref={technicalRef} className="hero__technical" aria-hidden="true">&lt; / &gt;</div>
+        <div className="hero__content">
+          <p className="eyebrow hero__eyebrow">Independent developer · Product builder</p>
+          <h1 id="hero-title">Ideas into <span>working products.</span></h1>
+          <p className="hero__subtitle">I'm Harry Jees — an agentic full-stack developer and product builder exploring the space between software, intelligent systems and thoughtful experiences.</p>
+          <div className="hero__actions">
+            <a className="button button--primary" href="#projects">Explore my work <span aria-hidden="true">↗</span></a>
+            <a className="text-link" href="#about">A little about me <span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+        <div className="hero__scroll-note"><span /> Scroll to see the work take shape</div>
+        <div className="hero__side-note" aria-hidden="true">HARRY JEES / PORTFOLIO</div>
       </div>
     </section>
   )
