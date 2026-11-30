@@ -371,3 +371,47 @@ img, canvas, svg { display: block; max-width: 100%; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+
+/* Project universe — a dedicated 3D world, not just decorative cards. */
+.projects-universe {
+  position: relative;
+  height: clamp(300px, 37vw, 470px);
+  overflow: hidden;
+  margin-top: 40px;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 28px;
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(28,75,120,.48), transparent 52%),
+    linear-gradient(145deg, #111923, #080d13 72%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 22px 55px rgba(8,10,13,.14);
+}
+.projects-universe__canvas { position:absolute; inset:0; width:100%; height:100%; cursor:grab; }
+.projects-universe__label {
+  position:absolute; z-index:2; top:22px; left:24px;
+  display:grid; gap:5px; pointer-events:none;
+}
+.projects-universe__label span { color:#dce6ed; font-size:9px; font-weight:800; letter-spacing:.16em; }
+.projects-universe__label small { color:#8293a2; font-size:9px; }
+.projects-universe__hint {
+  position:absolute; z-index:2; right:23px; bottom:20px;
+  color:#758797; font-size:9px; font-weight:700; pointer-events:none;
+}
+.projects-universe__tooltip {
+  position:absolute; z-index:3; display:flex; align-items:center; gap:10px;
+  padding:9px 12px; border:1px solid rgba(123,178,235,.38); border-radius:10px;
+  background:rgba(7,12,18,.94); color:#f3f7fa; font-size:10px; font-weight:800;
+  pointer-events:none; transform:translate(13px,13px); box-shadow:0 12px 30px rgba(0,0,0,.25);
+}
+.projects-universe__tooltip span { color:var(--green); }
+.project-card:first-child .project-card__body h3 {
+  font-family:'Chewy', 'Space Grotesk', sans-serif;
+  font-size:30px;
+  font-weight:400;
+  letter-spacing:0;
+}
+@media (max-width:640px) {
+  .projects-universe { height:300px; border-radius:21px; margin-top:28px; }
+  .projects-universe__label { top:16px; left:16px; }
+  .projects-universe__hint { right:15px; bottom:14px; max-width:130px; font-size:8px; text-align:right; }
+}
