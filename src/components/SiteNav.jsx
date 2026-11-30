@@ -1,3 +1,5 @@
+import { useRef, useState } from 'react'
+
 const links = [
   { href: '#about', label: 'About', number: '01' },
   { href: '#skills', label: 'Capabilities', number: '02' },
@@ -7,14 +9,41 @@ const links = [
 ]
 
 export function SiteNav() {
+  const [expanded, setExpanded] = useState(false)
+  const navRef = useRef(null)
+
+  const closeWhenFocusLeaves = (event) => {
+    if (!navRef.current?.contains(event.relatedTarget)) setExpanded(false)
+  }
+
   return (
-    <nav className="site-nav" aria-label="Main navigation">
-      <a className="site-nav__brand" href="#top" aria-label="Harry Jees, back to top">
+    <nav
+      ref={navRef}
+      className={expanded ? 'site-nav is-expanded' : 'site-nav'}
+      aria-label="Main navigation"
+      onMouseEnter={() => setExpanded(true)}
+      onMouseLeave={() => setExpanded(false)}
+      onFocusCapture={() => setExpanded(true)}
+      onBlurCapture={closeWhenFocusLeaves}
+    >
+      <button
+        className="site-nav__brand"
+        type="button"
+        aria-label={expanded ? 'Collapse navigation' : 'Expand navigation'}
+        aria-expanded={expanded}
+        onClick={() => setExpanded((current) => !current)}
+      >
         <span className="site-nav__brand-mark">H</span>
-      </a>
+        <span className="visually-hidden">Toggle navigation</span>
+      </button>
       <div className="site-nav__links">
         {links.map((link) => (
-          <a className="site-nav__link" href={link.href} key={link.href}>
+          <a
+            className="site-nav__link"
+            href={link.href}
+            key={link.href}
+            onClick={() => setExpanded(false)}
+          >
             <span className="site-nav__number">{link.number}</span>
             <span className="site-nav__label">{link.label}</span>
           </a>
