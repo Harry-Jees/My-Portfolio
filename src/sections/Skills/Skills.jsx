@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { SceneMark } from '../../components/SceneMark.jsx'
 
 // Keep the documented capability language as the primary interaction model.
 // Supporting technologies are shown only where the guides establish a clear
@@ -179,7 +180,7 @@ export function Skills() {
             ))}
           </svg>
 
-          <div className="skills__hub" aria-hidden="true" />
+          <div className="skills__hub"><SceneMark kind="capabilities" /></div>
 
           <div className="skills__categories" role="group" aria-label="Skill categories">
             {categories.map((category, index) => (
