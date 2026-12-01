@@ -72,7 +72,7 @@ export function Projects() {
     <section ref={rootRef} className="projects" aria-labelledby="projects-title">
       <div ref={stageRef} className="projects__stage">
         <div ref={introRef} className="projects__intro">
-          <p className="projects__eyebrow">Projects / proof of work</p>
+          <p className="projects__eyebrow">Projects / selected work from GitHub</p>
           <h2 id="projects-title">What I create.</h2>
         </div>
 
