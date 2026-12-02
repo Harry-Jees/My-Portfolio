@@ -425,6 +425,24 @@ a:focus-visible {
   background: #050505;
 }
 
+.projects__stage::after {
+  position: absolute;
+  z-index: 0;
+  inset: 14% 3vw 10%;
+  border: 1px solid rgba(103, 183, 255, 0.09);
+  background:
+    linear-gradient(rgba(103, 183, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(103, 183, 255, 0.035) 1px, transparent 1px),
+    radial-gradient(circle at 70% 50%, rgba(54, 130, 208, 0.1), transparent 42%);
+  background-size: 3.5rem 3.5rem, 3.5rem 3.5rem, auto;
+  border-radius: 1.5rem;
+  content: '';
+  opacity: 0.72;
+  pointer-events: none;
+  transform: perspective(900px) rotateX(58deg) translateY(17%) scale(1.22);
+  transform-origin: center bottom;
+}
+
 .projects__intro {
   position: absolute;
   z-index: 4;

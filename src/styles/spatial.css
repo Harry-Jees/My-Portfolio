@@ -64,9 +64,15 @@ body {
   position: fixed;
   z-index: 50;
   top: 50%;
-  left: clamp(0.85rem, 2.2vw, 2.25rem);
+  right: clamp(0.85rem, 2.2vw, 2.25rem);
   display: block;
-  width: 7.5rem;
+  width: 8.4rem;
+  padding: 0.7rem 0.65rem 0.7rem 0.8rem;
+  border: 1px solid rgba(148, 190, 255, 0.14);
+  border-radius: 0.9rem;
+  background: rgba(5, 9, 20, 0.5);
+  box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.2), inset 0 0 1.5rem rgba(103, 183, 255, 0.04);
+  backdrop-filter: blur(14px);
   transform: translateY(-50%);
   pointer-events: none;
 }
@@ -74,12 +80,13 @@ body {
   position: absolute;
   top: 0.35rem;
   bottom: 0.35rem;
-  left: 0.22rem;
+  left: 0.25rem;
   width: 1px;
   background: linear-gradient(to bottom, transparent, var(--space-line) 12%, var(--space-line) 88%, transparent);
 }
 .scene-wayfinder ol { display: grid; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
 .scene-wayfinder a {
+  position: relative;
   display: grid;
   grid-template-columns: 1.2rem 1fr;
   gap: 0.45rem;
@@ -95,7 +102,7 @@ body {
 }
 .scene-wayfinder a::before {
   position: absolute;
-  left: 0;
+  left: -0.55rem;
   width: 0.45rem;
   height: 0.45rem;
   border: 1px solid var(--space-line);
@@ -142,7 +149,7 @@ body {
 .journey__travelling-point { fill: var(--space-accent-hot); filter: drop-shadow(0 0 0.35rem var(--space-accent)); }
 
 @media (max-width: 900px) {
-  .scene-wayfinder { top: auto; right: 1rem; bottom: 1rem; left: 1rem; width: auto; transform: none; }
+  .scene-wayfinder { top: auto; right: 1rem; bottom: 1rem; left: 1rem; width: auto; padding: 0.5rem 0.65rem; transform: none; }
   .scene-wayfinder__line { top: 0.18rem; right: 0.2rem; bottom: auto; left: 0.2rem; width: auto; height: 1px; background: linear-gradient(to right, transparent, var(--space-line) 10%, var(--space-line) 90%, transparent); }
   .scene-wayfinder ol { display: flex; justify-content: space-between; gap: 0.2rem; }
   .scene-wayfinder a { display: block; min-height: 1.2rem; padding: 0.25rem 0.15rem; text-align: center; }

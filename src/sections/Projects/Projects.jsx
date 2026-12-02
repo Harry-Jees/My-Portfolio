@@ -45,13 +45,14 @@ export function Projects() {
         invalidateOnRefresh: true,
         onUpdate: (self) => {
           const progress = self.progress
-          const reveal = clamp(progress / 0.24, 0, 1)
+          const reveal = clamp(progress / 0.18, 0, 1)
           const easedReveal = reveal * reveal * (3 - 2 * reveal)
           const index = Math.min(projects.length - 1, Math.floor(clamp(progress * projects.length, 0, projects.length - 0.001)))
           scrollProgressRef.current = progress
 
           gsap.set(introRef.current, { opacity: easedReveal, y: reducedMotion ? 0 : (1 - easedReveal) * 28 })
-          gsap.set(descriptionRef.current, { opacity: clamp((reveal - 0.34) * 1.3, 0, 1), y: reducedMotion ? 0 : (1 - clamp((reveal - 0.34) * 1.3, 0, 1)) * 18 })
+          const descriptionReveal = clamp((reveal - 0.2) * 1.35, 0, 1)
+          gsap.set(descriptionRef.current, { opacity: descriptionReveal, y: reducedMotion ? 0 : (1 - descriptionReveal) * 18 })
 
           if (manualSelectionProgressRef.current !== null && Math.abs(progress - manualSelectionProgressRef.current) < 0.08) return
           manualSelectionProgressRef.current = null
